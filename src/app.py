@@ -44,6 +44,8 @@ def create_app(config_override: dict | None = None) -> Flask:
     app.register_blueprint(performance_bp, url_prefix="/performance")
 
     with app.app_context():
+        # Import all models so SQLAlchemy registers them before create_all()
+        from .models import user, department, lecturer, course, workload, performance  # noqa: F401
         db.create_all()
         _seed_demo_data()
 

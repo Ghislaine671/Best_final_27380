@@ -40,58 +40,67 @@ def client(app):
             yield c
 
 
-@pytest.fixture()
+@pytest.fixture(scope="session")
 def seed_data(db, app):
-    """Seed minimal test data and return references."""
+    """Seed minimal test data once per session and return plain IDs."""
     with app.app_context():
-        dept = Department(name="Test Dept", faculty="Test Faculty")
-        db.session.add(dept)
-        db.session.flush()
+        # Guard: skip if already seeded by a previous run in same session
+        existing = User.query.filter_by(email="hod_test@nxu.edu").first()
+        if existing:
+            lecturer = Lecturer.query.filter_by(staff_id="TEST-L001").first()
+            course = Course.query.filter_by(code="TEST101").first()
+            hod_user = existing
+            lec_user = User.query.filter_by(email="lec_test@nxu.edu").first()
+            stu_user = User.query.filter_by(email="stu_test@nxu.edu").first()
+        else:
+            dept = Department(name="Test Dept", faculty="Test Faculty")
+            db.session.add(dept)
+            db.session.flush()
 
-        hod_user = User(
-            name="Test HoD",
-            email="hod_test@nxu.edu",
-            password_hash=generate_password_hash("hod123"),
-            role=Role.HOD,
-        )
-        lec_user = User(
-            name="Test Lecturer",
-            email="lec_test@nxu.edu",
-            password_hash=generate_password_hash("lec123"),
-            role=Role.LECTURER,
-        )
-        stu_user = User(
-            name="Test Student",
-            email="stu_test@nxu.edu",
-            password_hash=generate_password_hash("stu123"),
-            role=Role.STUDENT,
-        )
-        db.session.add_all([hod_user, lec_user, stu_user])
-        db.session.flush()
+            hod_user = User(
+                name="Test HoD",
+                email="hod_test@nxu.edu",
+                password_hash=generate_password_hash("hod123"),
+                role=Role.HOD,
+            )
+            lec_user = User(
+                name="Test Lecturer",
+                email="lec_test@nxu.edu",
+                password_hash=generate_password_hash("lec123"),
+                role=Role.LECTURER,
+            )
+            stu_user = User(
+                name="Test Student",
+                email="stu_test@nxu.edu",
+                password_hash=generate_password_hash("stu123"),
+                role=Role.STUDENT,
+            )
+            db.session.add_all([hod_user, lec_user, stu_user])
+            db.session.flush()
 
-        lecturer = Lecturer(
-            user_id=lec_user.id,
-            staff_id="TEST-L001",
-            department_id=dept.id,
-            max_hours=20,
-        )
-        db.session.add(lecturer)
+            lecturer = Lecturer(
+                user_id=lec_user.id,
+                staff_id="TEST-L001",
+                department_id=dept.id,
+                max_hours=20,
+            )
+            db.session.add(lecturer)
 
-        course = Course(
-            code="TEST101",
-            title="Test Course",
-            credit_hours=3,
-            semester="2024-S1",
-            department_id=dept.id,
-        )
-        db.session.add(course)
-        db.session.commit()
+            course = Course(
+                code="TEST101",
+                title="Test Course",
+                credit_hours=3,
+                semester="2024-S1",
+                department_id=dept.id,
+            )
+            db.session.add(course)
+            db.session.commit()
 
+        # Return plain IDs — safe to use across session boundaries
         return {
-            "dept": dept,
-            "hod_user": hod_user,
-            "lec_user": lec_user,
-            "stu_user": stu_user,
-            "lecturer": lecturer,
-            "course": course,
+            "hod_user_id": hod_user.id,
+            "lec_user_id": lec_user.id,
+            "stu_user_id": stu_user.id,
+            "lecturer_id": lecturer.id,
+            "course_id": course.id,
         }

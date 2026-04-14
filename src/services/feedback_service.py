@@ -64,7 +64,8 @@ class FeedbackService:
         saved = self._feedback_repo.save(feedback)
 
         from ..models.course import Course
-        course = Course.query.get(course_id)
+        from ..extensions import db
+        course = db.session.get(Course, course_id)
         if course:
             self._recalculate_kpi(lecturer_id, course.semester)
 

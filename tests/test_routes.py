@@ -3,17 +3,27 @@
 import json
 
 
+def _login(client, email="hod_test@nxu.edu", password="hod123"):
+    """Helper: log in and return the client (session cookie is stored)."""
+    client.post(
+        "/auth/login",
+        data=json.dumps({"email": email, "password": password}),
+        content_type="application/json",
+    )
+    return client
+
+
 class TestWorkloadEndpoints:
     """HTTP-level tests for /workload routes."""
 
     def test_assign_valid_returns_201(self, client, seed_data):
         """TC-WL-01 (HTTP): Valid assignment returns 201."""
-        data = seed_data
+        _login(client)
         response = client.post(
             "/workload/assign",
             data=json.dumps({
-                "lecturer_id": data["lecturer"].id,
-                "course_id": data["course"].id,
+                "lecturer_id": seed_data["lecturer_id"],
+                "course_id": seed_data["course_id"],
                 "contact_hours": 4,
                 "semester": "HTTP-S1",
             }),
@@ -25,12 +35,12 @@ class TestWorkloadEndpoints:
 
     def test_assign_policy_violation_returns_400(self, client, seed_data):
         """TC-WL-02 (HTTP): Exceeding max hours returns 400."""
-        data = seed_data
+        _login(client)
         response = client.post(
             "/workload/assign",
             data=json.dumps({
-                "lecturer_id": data["lecturer"].id,
-                "course_id": data["course"].id,
+                "lecturer_id": seed_data["lecturer_id"],
+                "course_id": seed_data["course_id"],
                 "contact_hours": 25,
                 "semester": "HTTP-S2",
             }),
@@ -41,6 +51,7 @@ class TestWorkloadEndpoints:
 
     def test_missing_fields_returns_400(self, client):
         """TC-WL-06 (HTTP): Missing required fields returns 400."""
+        _login(client)
         response = client.post(
             "/workload/assign",
             data=json.dumps({"lecturer_id": 1}),
@@ -54,12 +65,12 @@ class TestFeedbackEndpoints:
 
     def test_valid_feedback_returns_201(self, client, seed_data):
         """TC-FB-01 (HTTP): Valid feedback submission returns 201."""
-        data = seed_data
+        _login(client, "lec_test@nxu.edu", "lec123")
         response = client.post(
             "/feedback/submit",
             data=json.dumps({
-                "course_id": data["course"].id,
-                "lecturer_id": data["lecturer"].id,
+                "course_id": seed_data["course_id"],
+                "lecturer_id": seed_data["lecturer_id"],
                 "score": 4,
                 "comment": "Very helpful.",
             }),
@@ -70,12 +81,12 @@ class TestFeedbackEndpoints:
 
     def test_invalid_score_returns_400(self, client, seed_data):
         """TC-FB-02 (HTTP): Score out of range returns 400."""
-        data = seed_data
+        _login(client, "lec_test@nxu.edu", "lec123")
         response = client.post(
             "/feedback/submit",
             data=json.dumps({
-                "course_id": data["course"].id,
-                "lecturer_id": data["lecturer"].id,
+                "course_id": seed_data["course_id"],
+                "lecturer_id": seed_data["lecturer_id"],
                 "score": 10,
             }),
             content_type="application/json",
@@ -84,11 +95,11 @@ class TestFeedbackEndpoints:
 
     def test_missing_course_id_returns_400(self, client, seed_data):
         """TC-FB-04 (HTTP): Missing course_id returns 400."""
-        data = seed_data
+        _login(client, "lec_test@nxu.edu", "lec123")
         response = client.post(
             "/feedback/submit",
             data=json.dumps({
-                "lecturer_id": data["lecturer"].id,
+                "lecturer_id": seed_data["lecturer_id"],
                 "score": 3,
             }),
             content_type="application/json",

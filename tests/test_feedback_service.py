@@ -13,11 +13,10 @@ class TestFeedbackService:
         """TC-FB-01: Valid feedback is persisted and returns an id."""
         with app.app_context():
             service = FeedbackService()
-            data = seed_data
             feedback = service.submit_feedback(
-                student_id=data["stu_user"].id,
-                course_id=data["course"].id,
-                lecturer_id=data["lecturer"].id,
+                student_id=seed_data["stu_user_id"],
+                course_id=seed_data["course_id"],
+                lecturer_id=seed_data["lecturer_id"],
                 score=4,
                 comment="Good lecture.",
             )
@@ -28,12 +27,11 @@ class TestFeedbackService:
         """TC-FB-02: Score > 5 raises ValueError."""
         with app.app_context():
             service = FeedbackService()
-            data = seed_data
             with pytest.raises(ValueError, match="between 1 and 5"):
                 service.submit_feedback(
-                    student_id=data["stu_user"].id,
-                    course_id=data["course"].id,
-                    lecturer_id=data["lecturer"].id,
+                    student_id=seed_data["stu_user_id"],
+                    course_id=seed_data["course_id"],
+                    lecturer_id=seed_data["lecturer_id"],
                     score=6,
                 )
 
@@ -41,12 +39,11 @@ class TestFeedbackService:
         """TC-FB-03: Score = 0 raises ValueError."""
         with app.app_context():
             service = FeedbackService()
-            data = seed_data
             with pytest.raises(ValueError, match="between 1 and 5"):
                 service.submit_feedback(
-                    student_id=data["stu_user"].id,
-                    course_id=data["course"].id,
-                    lecturer_id=data["lecturer"].id,
+                    student_id=seed_data["stu_user_id"],
+                    course_id=seed_data["course_id"],
+                    lecturer_id=seed_data["lecturer_id"],
                     score=0,
                 )
 
@@ -61,29 +58,61 @@ class TestKpiCalculation:
         with app.app_context():
             ws = WorkloadService()
             assignment = ws.assign_course(
-                lecturer_id=seed_data["lecturer"].id,
-                course_id=seed_data["course"].id,
+                lecturer_id=seed_data["lecturer_id"],
+                course_id=seed_data["course_id"],
                 contact_hours=hours,
                 semester=semester,
-                assigned_by_id=seed_data["hod_user"].id,
+                assigned_by_id=seed_data["hod_user_id"],
             )
             ws.update_status(assignment.id, AssignmentStatus.APPROVED)
 
     def test_perfect_score_full_load_kpi_is_100(self, app, seed_data):
         """TC-KPI-01: avg=5.0, hours=20 → KPI = 100.0."""
-        semester = "KPI-S1"
-        self._setup_approved_assignment(app, seed_data, 20, semester)
+        semester = "KPI-PERFECT-ONLY"
         with app.app_context():
+            ws = WorkloadService()
+            assignment = ws.assign_course(
+                lecturer_id=seed_data["lecturer_id"],
+                course_id=seed_data["course_id"],
+                contact_hours=20,
+                semester=semester,
+                assigned_by_id=seed_data["hod_user_id"],
+            )
+            ws.update_status(assignment.id, AssignmentStatus.APPROVED)
+
+            # Add a dedicated course for this isolated semester
+            from src.models.course import Course
+            from src.models.lecturer import Lecturer
+            from src.extensions import db
+            lecturer = db.session.get(Lecturer, seed_data["lecturer_id"])
+            kpi_course = Course(
+                code="KPI101",
+                title="KPI Test Course",
+                credit_hours=3,
+                semester=semester,
+                department_id=lecturer.department_id,
+            )
+            db.session.add(kpi_course)
+            db.session.commit()
+
+            kpi_assignment = ws.assign_course(
+                lecturer_id=seed_data["lecturer_id"],
+                course_id=kpi_course.id,
+                contact_hours=0,
+                semester=semester,
+                assigned_by_id=seed_data["hod_user_id"],
+            )
+            ws.update_status(kpi_assignment.id, AssignmentStatus.APPROVED)
+
             service = FeedbackService()
-            data = seed_data
             service.submit_feedback(
-                student_id=data["stu_user"].id,
-                course_id=data["course"].id,
-                lecturer_id=data["lecturer"].id,
+                student_id=seed_data["stu_user_id"],
+                course_id=kpi_course.id,
+                lecturer_id=seed_data["lecturer_id"],
                 score=5,
             )
             record = service._recalculate_kpi(
-                data["lecturer"].id, semester
+                seed_data["lecturer_id"], semester
             )
             assert record.kpi_score == 100.0
 
@@ -91,9 +120,8 @@ class TestKpiCalculation:
         """TC-KPI-03: No feedback, no hours → KPI = 0.0."""
         with app.app_context():
             service = FeedbackService()
-            data = seed_data
             record = service._recalculate_kpi(
-                data["lecturer"].id, "KPI-EMPTY"
+                seed_data["lecturer_id"], "KPI-EMPTY"
             )
             assert record.kpi_score == 0.0
 

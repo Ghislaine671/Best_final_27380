@@ -14,13 +14,12 @@ class TestWorkloadService:
         """TC-WL-01: Valid assignment within hour limit → PENDING status."""
         with app.app_context():
             service = WorkloadService()
-            data = seed_data
             assignment = service.assign_course(
-                lecturer_id=data["lecturer"].id,
-                course_id=data["course"].id,
+                lecturer_id=seed_data["lecturer_id"],
+                course_id=seed_data["course_id"],
                 contact_hours=5,
                 semester="2024-S1",
-                assigned_by_id=data["hod_user"].id,
+                assigned_by_id=seed_data["hod_user_id"],
             )
             assert assignment.id is not None
             assert assignment.status == AssignmentStatus.PENDING
@@ -30,14 +29,13 @@ class TestWorkloadService:
         """TC-WL-02: Assignment exceeding max hours raises PolicyViolationError."""
         with app.app_context():
             service = WorkloadService()
-            data = seed_data
             with pytest.raises(PolicyViolationError) as exc_info:
                 service.assign_course(
-                    lecturer_id=data["lecturer"].id,
-                    course_id=data["course"].id,
+                    lecturer_id=seed_data["lecturer_id"],
+                    course_id=seed_data["course_id"],
                     contact_hours=25,  # exceeds max of 20
                     semester="2024-S2",
-                    assigned_by_id=data["hod_user"].id,
+                    assigned_by_id=seed_data["hod_user_id"],
                 )
             assert "maximum" in str(exc_info.value).lower()
 
@@ -45,13 +43,12 @@ class TestWorkloadService:
         """TC-WL-03: Approving a PENDING assignment sets status to APPROVED."""
         with app.app_context():
             service = WorkloadService()
-            data = seed_data
             assignment = service.assign_course(
-                lecturer_id=data["lecturer"].id,
-                course_id=data["course"].id,
+                lecturer_id=seed_data["lecturer_id"],
+                course_id=seed_data["course_id"],
                 contact_hours=3,
                 semester="2024-S3",
-                assigned_by_id=data["hod_user"].id,
+                assigned_by_id=seed_data["hod_user_id"],
             )
             updated = service.update_status(
                 assignment.id, AssignmentStatus.APPROVED
@@ -62,13 +59,12 @@ class TestWorkloadService:
         """TC-WL-04: Rejecting a PENDING assignment sets status to REJECTED."""
         with app.app_context():
             service = WorkloadService()
-            data = seed_data
             assignment = service.assign_course(
-                lecturer_id=data["lecturer"].id,
-                course_id=data["course"].id,
+                lecturer_id=seed_data["lecturer_id"],
+                course_id=seed_data["course_id"],
                 contact_hours=3,
                 semester="2024-S4",
-                assigned_by_id=data["hod_user"].id,
+                assigned_by_id=seed_data["hod_user_id"],
             )
             updated = service.update_status(
                 assignment.id, AssignmentStatus.REJECTED
@@ -79,12 +75,11 @@ class TestWorkloadService:
         """TC-WL-05: Non-existent lecturer_id raises ValueError."""
         with app.app_context():
             service = WorkloadService()
-            data = seed_data
             with pytest.raises(ValueError):
                 service.assign_course(
                     lecturer_id=99999,
-                    course_id=data["course"].id,
+                    course_id=seed_data["course_id"],
                     contact_hours=3,
                     semester="2024-S1",
-                    assigned_by_id=data["hod_user"].id,
+                    assigned_by_id=seed_data["hod_user_id"],
                 )
