@@ -1,0 +1,217 @@
+@startuml AUCA_Sequence_Diagram
+
+' ============================================================
+'  AUCA School Result Management System
+'  SEQUENCE DIAGRAM
+'  SD1 - Lecturer Enters Marks
+'  SD2 - Registrar Publishes Results
+'  SD3 - Student Views Results
+'  SD4 - Student Requests Transcript
+' ============================================================
+
+skinparam backgroundColor #FAFAFA
+skinparam sequence {
+    ArrowColor #2E7D32
+    ArrowFontColor #1B5E20
+    ArrowFontSize 11
+    ActorBackgroundColor #C8E6C9
+    ActorBorderColor #1B5E20
+    ActorFontColor #1B5E20
+    ActorFontStyle bold
+    ParticipantBackgroundColor #E8F5E9
+    ParticipantBorderColor #1B5E20
+    ParticipantFontColor #1B5E20
+    ParticipantFontSize 12
+    LifeLineBorderColor #81C784
+    LifeLineBackgroundColor #A5D6A7
+    DividerBackgroundColor #F1F8E9
+    DividerBorderColor #558B2F
+    DividerFontColor #33691E
+    DividerFontSize 13
+    DividerFontStyle bold
+    GroupBackgroundColor #F9FBE7
+    GroupBorderColor #558B2F
+    NoteBackgroundColor #FFFDE7
+    NoteBorderColor #F9A825
+    NoteFontSize 11
+}
+
+' ============================================================
+'  SD1 — Lecturer Enters Marks
+' ============================================================
+== SD1: Lecturer Enters and Saves Student Marks ==
+
+actor       "Lecturer"              as Lec
+participant "Mark Entry Page"       as UI
+participant "Marks Blueprint"       as MB
+participant "MarkService"           as MS
+participant "GradeEngine"           as GE
+participant "MarkRepository"        as MR
+database    "Database"              as DB
+
+Lec -> UI : Open Mark Entry Page
+UI  -> MB : POST /marks/enter\n{student_id, course_id,\nsemester, ca_score=30,\nexam_score=55}
+activate MB
+
+MB  -> MS : enter_mark(student_id,\ncourse_id, lecturer_id,\nsemester, ca=30, exam=55)
+activate MS
+
+MS  -> MS : validate ca_score (0-40)\nvalidate exam_score (0-60)
+
+alt Scores Invalid
+    MS --> MB : raise ValidationError
+    MB --> UI : 400 {error: "CA score must be 0-40"}
+    UI --> Lec : Show error message in red
+else Scores Valid
+    MS  -> GE : compute_grade(total=85)
+    activate GE
+    GE  --> MS : grade="A", grade_point=4.0
+    deactivate GE
+
+    MS  -> MR : get_existing(student_id,\ncourse_id, semester)
+    activate MR
+    MR  -> DB : SELECT * FROM marks\nWHERE student_id=?\nAND course_id=?\nAND semester=?
+    DB  --> MR : None (new record)
+    MR  --> MS : None
+    deactivate MR
+
+    MS  -> MR : save(new Mark)
+    activate MR
+    MR  -> DB : INSERT INTO marks\n(ca=30, exam=55, total=85,\ngrade=A, gp=4.0,\nis_published=False)
+    DB  --> MR : mark_id = 1
+    MR  --> MS : Mark object
+    deactivate MR
+
+    MS  --> MB : Mark {id=1, total=85,\ngrade=A, gp=4.0}
+    deactivate MS
+
+    MB  --> UI : 201 Created\n{mark_id:1, total_score:85,\ngrade:"A", grade_point:4.0}
+    UI  --> Lec : "Mark saved! Grade: A"
+end
+deactivate MB
+
+' ============================================================
+'  SD2 — Registrar Publishes Results
+' ============================================================
+== SD2: Registrar Approves and Publishes Results ==
+
+actor       "Registrar"             as Reg
+participant "Dashboard Page"        as UI2
+participant "Marks Blueprint"       as MB2
+participant "MarkService"           as MS2
+participant "MarkRepository"        as MR2
+database    "Database"              as DB2
+
+Reg -> UI2 : Click "Publish All Marks"\n(course_id=1, semester=2024-S1)
+UI2 -> MB2 : POST /marks/publish\n{course_id:1, semester:"2024-S1"}
+activate MB2
+
+MB2 -> MS2 : publish_marks(course_id=1,\nsemester="2024-S1")
+activate MS2
+
+MS2 -> MR2 : get_course_marks(course_id=1,\nsemester="2024-S1")
+activate MR2
+MR2 -> DB2 : SELECT * FROM marks\nWHERE course_id=1\nAND semester="2024-S1"
+DB2 --> MR2 : [Mark1, Mark2, Mark3]
+MR2 --> MS2 : list of 3 marks
+deactivate MR2
+
+loop For each Mark
+    MS2 -> MR2 : save(mark.is_published = True)
+    activate MR2
+    MR2 -> DB2 : UPDATE marks SET\nis_published=True\nWHERE id=?
+    DB2 --> MR2 : OK
+    MR2 --> MS2 : updated Mark
+    deactivate MR2
+end
+
+MS2 --> MB2 : count = 3
+deactivate MS2
+
+MB2 --> UI2 : 200 OK {published: 3}
+UI2 --> Reg : "3 marks published successfully!"
+deactivate MB2
+
+note over Reg, DB2
+  Results now visible to students.
+  is_published = True for all marks.
+end note
+
+' ============================================================
+'  SD3 — Student Views Results
+' ============================================================
+== SD3: Student Views Published Results and GPA ==
+
+actor       "Student"               as Stu
+participant "Results Page"          as UI3
+participant "Results Blueprint"     as RB
+participant "StudentRepository"     as SR
+participant "MarkRepository"        as MR3
+participant "MarkService"           as MS3
+database    "Database"              as DB3
+
+Stu -> UI3 : Open Results Page\n(semester=2024-S1)
+UI3 -> RB  : GET /results/my?semester=2024-S1
+activate RB
+
+RB  -> SR  : get_by_user_id(current_user.id)
+activate SR
+SR  -> DB3 : SELECT * FROM students\nWHERE user_id=?
+DB3 --> SR : Student record
+SR  --> RB : Student {id, student_id}
+deactivate SR
+
+RB  -> MR3 : get_published_marks\n(student_id, semester)
+activate MR3
+MR3 -> DB3 : SELECT marks JOIN courses\nWHERE student_id=?\nAND semester=?\nAND is_published=True
+DB3 --> MR3 : [Mark(IT101,A,4.0),\nMark(IT201,B+,3.5),\nMark(IT301,B,3.0)]
+MR3 --> RB  : 3 published marks
+deactivate MR3
+
+RB  -> MS3 : compute_gpa(marks)
+activate MS3
+note right of MS3
+  GPA = (4.0x3 + 3.5x3 + 3.0x3) / 9
+      = 31.5 / 9
+      = 3.50
+end note
+MS3 --> RB : gpa = 3.50
+deactivate MS3
+
+RB  --> UI3 : 200 OK\n{name:"Alice Uwase",\nstudent_id:"AUCA-S001",\ngpa:3.50, results:[...]}
+UI3 --> Stu : Display results table\nwith GPA = 3.50
+deactivate RB
+
+' ============================================================
+'  SD4 — Student Requests Transcript
+' ============================================================
+== SD4: Student Requests Full Academic Transcript ==
+
+actor       "Student"               as Stu4
+participant "Results Page"          as UI4
+participant "Results Blueprint"     as RB4
+participant "MarkRepository"        as MR4
+participant "MarkService"           as MS4
+database    "Database"              as DB4
+
+Stu4 -> UI4  : Click "View Full Transcript"
+UI4  -> RB4  : GET /results/student/{student_id}
+activate RB4
+
+RB4  -> MR4  : get_student_marks\n(student_id, semester=None)
+activate MR4
+MR4  -> DB4  : SELECT marks JOIN courses\nWHERE student_id=?\n(all semesters)
+DB4  --> MR4 : all Mark records
+MR4  --> RB4 : all marks
+deactivate MR4
+
+RB4  -> MS4  : compute_gpa(published_marks)
+activate MS4
+MS4  --> RB4 : cgpa = 3.42
+deactivate MS4
+
+RB4  --> UI4 : 200 OK\n{student_id, cgpa:3.42,\nresults:[all semesters]}
+UI4  --> Stu4 : Display full transcript\nwith CGPA = 3.42
+deactivate RB4
+
+@enduml

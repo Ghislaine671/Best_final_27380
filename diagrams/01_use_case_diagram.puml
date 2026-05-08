@@ -1,0 +1,138 @@
+@startuml AUCA_UseCase_Diagram
+
+' ============================================================
+'  AUCA School Result Management System
+'  USE CASE DIAGRAM
+' ============================================================
+
+skinparam backgroundColor #FAFAFA
+skinparam usecase {
+    BackgroundColor #E8F5E9
+    BorderColor #1B5E20
+    FontColor #1B5E20
+    FontSize 13
+}
+skinparam actor {
+    BackgroundColor #C8E6C9
+    BorderColor #1B5E20
+    FontColor #1B5E20
+    FontSize 13
+    FontStyle bold
+}
+skinparam rectangle {
+    BackgroundColor #F1F8E9
+    BorderColor #33691E
+    FontColor #33691E
+    FontSize 14
+    FontStyle bold
+}
+skinparam ArrowColor #2E7D32
+skinparam ArrowFontColor #1B5E20
+skinparam ArrowFontSize 11
+skinparam NoteBackgroundColor #FFFDE7
+skinparam NoteBorderColor #F9A825
+
+left to right direction
+
+' ── Actors ──────────────────────────────────────────────────
+actor "Admin"       as Adm  #C8E6C9
+actor "Registrar"   as Reg  #FFE0B2
+actor "Lecturer"    as Lec  #BBDEFB
+actor "Student"     as Stu  #F8BBD0
+actor "System"      as Sys  #E1BEE7
+
+' ── System Boundary ─────────────────────────────────────────
+rectangle "AUCA School Result Management System" {
+
+    usecase "UC01\nLogin / Logout"                  as UC01
+    usecase "UC02\nManage User Accounts"            as UC02
+    usecase "UC03\nRegister Student"                as UC03
+    usecase "UC04\nView Student Profile"            as UC04
+    usecase "UC05\nManage Courses"                  as UC05
+    usecase "UC06\nEnroll Student in Course"        as UC06
+    usecase "UC07\nEnter CA & Exam Marks"           as UC07
+    usecase "UC08\nValidate Mark Scores"            as UC08
+    usecase "UC09\nUpdate / Correct Marks"          as UC09
+    usecase "UC10\nCompute Total Score"             as UC10
+    usecase "UC11\nAssign Letter Grade"             as UC11
+    usecase "UC12\nCompute GPA / CGPA"              as UC12
+    usecase "UC13\nSubmit Marks for Approval"       as UC13
+    usecase "UC14\nApprove / Reject Marks"          as UC14
+    usecase "UC15\nPublish Results to Students"     as UC15
+    usecase "UC16\nView Published Results"          as UC16
+    usecase "UC17\nView Semester GPA"               as UC17
+    usecase "UC18\nRequest Transcript"              as UC18
+    usecase "UC19\nSend Result Notification"        as UC19
+    usecase "UC20\nView Analytics & Reports"        as UC20
+}
+
+' ── Actor Associations ───────────────────────────────────────
+Adm --> UC01
+Adm --> UC02
+Adm --> UC03
+Adm --> UC05
+Adm --> UC20
+
+Reg --> UC01
+Reg --> UC03
+Reg --> UC04
+Reg --> UC06
+Reg --> UC14
+Reg --> UC15
+Reg --> UC20
+
+Lec --> UC01
+Lec --> UC04
+Lec --> UC07
+Lec --> UC09
+Lec --> UC13
+
+Stu --> UC01
+Stu --> UC04
+Stu --> UC16
+Stu --> UC17
+Stu --> UC18
+
+Sys --> UC08
+Sys --> UC10
+Sys --> UC11
+Sys --> UC12
+Sys --> UC19
+
+' ── Include / Extend ────────────────────────────────────────
+UC07 ..> UC08 : <<include>>
+UC07 ..> UC10 : <<include>>
+UC10 ..> UC11 : <<include>>
+UC11 ..> UC12 : <<include>>
+UC13 ..> UC14 : <<include>>
+UC14 ..> UC15 : <<include>>
+UC15 ..> UC19 : <<include>>
+UC09 ..> UC08 : <<include>>
+UC18 ..> UC16 : <<extend>>
+UC17 ..> UC16 : <<extend>>
+
+' ── Notes ───────────────────────────────────────────────────
+note top of UC07
+  CA Score: 0 to 40
+  Exam Score: 0 to 60
+  Total = CA + Exam
+end note
+
+note top of UC11
+  A=80-100  GP=4.0
+  B+=75-79  GP=3.5
+  B=70-74   GP=3.0
+  C+=65-69  GP=2.5
+  C=60-64   GP=2.0
+  D=50-59   GP=1.0
+  F=0-49    GP=0.0
+end note
+
+note bottom of UC14
+  Registrar approves
+  or returns marks
+  to Lecturer for
+  correction
+end note
+
+@enduml

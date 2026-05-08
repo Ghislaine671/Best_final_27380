@@ -1,0 +1,154 @@
+@startuml AUCA_Component_Diagram
+
+' ============================================================
+'  AUCA School Result Management System
+'  COMPONENT DIAGRAM
+' ============================================================
+
+skinparam backgroundColor #FAFAFA
+skinparam component {
+    BackgroundColor #E8F5E9
+    BorderColor #1B5E20
+    FontColor #1B5E20
+    FontSize 12
+    FontStyle bold
+}
+skinparam package {
+    BackgroundColor #F9FBE7
+    BorderColor #558B2F
+    FontColor #33691E
+    FontSize 13
+    FontStyle bold
+}
+skinparam database {
+    BackgroundColor #E3F2FD
+    BorderColor #1565C0
+    FontColor #0D47A1
+}
+skinparam ArrowColor #2E7D32
+skinparam ArrowFontSize 10
+skinparam NoteBackgroundColor #FFFDE7
+skinparam NoteBorderColor #F9A825
+
+' ── Layer 1: Presentation ───────────────────────────────────
+package "Presentation Layer (Browser)" {
+    [Login Page]        as LP
+    [Dashboard Page]    as DP
+    [Mark Entry Page]   as MEP
+    [Results Page]      as RP
+    [Students Page]     as SP
+}
+
+' ── Layer 2: Application (Flask Blueprints) ─────────────────
+package "Application Layer (Flask Blueprints)" {
+    [Auth Blueprint\n/auth/login\n/auth/logout]                          as AUTH
+    [Marks Blueprint\n/marks/enter\n/marks/publish\n/marks/course]       as MARKS
+    [Results Blueprint\n/results/my\n/results/student\n/results/all-students] as RESULTS
+    [Web Blueprint\n/ /dashboard\n/marks-page /results-page]             as WEB
+}
+
+' ── Layer 3: Service (Business Logic) ───────────────────────
+package "Service Layer (Business Logic)" {
+    [MarkService\nenter_mark()\npublish_marks()\ncompute_gpa()]   as MS
+    [GradeEngine\ncompute_grade()\nGRADE_SCALE]                   as GE
+    [ValidationService\nvalidate_ca()\nvalidate_exam()]           as VS
+}
+
+' ── Layer 4: Repository (Data Access Pattern) ───────────────
+package "Repository Layer (Repository Pattern)" {
+    [BaseRepository<T>\nget_by_id() get_all()\nsave() delete()]   as BR
+    [UserRepository\nget_by_email()]                               as UR
+    [StudentRepository\nget_by_user_id()\nget_all_students()]      as STR
+    [LecturerRepository\nget_by_user_id()]                         as LR
+    [CourseRepository\nget_by_semester()]                          as CR
+    [MarkRepository\nget_student_marks()\nget_published_marks()\nget_course_marks()\nget_existing()]  as MR
+}
+
+' ── Layer 5: Model (ORM) ────────────────────────────────────
+package "Model Layer (SQLAlchemy ORM)" {
+    [User\nid name email\nrole password_hash]                      as UM
+    [Student\nstudent_id programme\nyear_of_study]                 as SM
+    [Lecturer\nstaff_id]                                           as LM
+    [Course\ncode title\ncredit_hours semester]                    as COM
+    [Mark\nca_score exam_score\ntotal_score grade\ngrade_point is_published] as MM
+    [Department\nname faculty]                                     as DM
+}
+
+' ── Data Layer ──────────────────────────────────────────────
+package "Data Layer" {
+    database "SQLite / PostgreSQL\nauca_results.db" as DB
+}
+
+' ── External ────────────────────────────────────────────────
+package "External Services" {
+    [Email Service\n(SMTP)]  as EMAIL
+    [PDF Generator]          as PDF
+}
+
+' ── Presentation → Application ──────────────────────────────
+LP  --> AUTH
+DP  --> WEB
+MEP --> MARKS
+RP  --> RESULTS
+SP  --> RESULTS
+
+' ── Application → Service ───────────────────────────────────
+AUTH    --> UR
+MARKS   --> MS
+RESULTS --> MS
+RESULTS --> STR
+RESULTS --> MR
+
+' ── Service → Service ───────────────────────────────────────
+MS --> GE
+MS --> VS
+MS --> MR
+MS --> CR
+
+' ── Repository inheritance ──────────────────────────────────
+UR  --|> BR
+STR --|> BR
+LR  --|> BR
+CR  --|> BR
+MR  --|> BR
+
+' ── Repository → Model ──────────────────────────────────────
+UR  --> UM
+STR --> SM
+LR  --> LM
+CR  --> COM
+MR  --> MM
+
+' ── Model → Database ────────────────────────────────────────
+UM  --> DB
+SM  --> DB
+LM  --> DB
+COM --> DB
+MM  --> DB
+DM  --> DB
+
+' ── External ────────────────────────────────────────────────
+RESULTS --> EMAIL : notify on publish
+RESULTS --> PDF   : generate transcript
+
+' ── Notes ───────────────────────────────────────────────────
+note right of GE
+  Grading Scale:
+  A  >= 80  (4.0)
+  B+ >= 75  (3.5)
+  B  >= 70  (3.0)
+  C+ >= 65  (2.5)
+  C  >= 60  (2.0)
+  D  >= 50  (1.0)
+  F  <  50  (0.0)
+end note
+
+note right of BR
+  Repository Pattern:
+  Services never call
+  SQLAlchemy directly.
+  All DB access goes
+  through repositories.
+end note
+
+@enduml

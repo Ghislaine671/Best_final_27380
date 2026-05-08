@@ -1,0 +1,172 @@
+@startuml AUCA_Functional_Diagram
+
+' ============================================================
+'  AUCA School Result Management System
+'  FUNCTIONAL DIAGRAM
+'  Internal working of all 7 modules and data flows
+' ============================================================
+
+skinparam backgroundColor #FAFAFA
+skinparam rectangle {
+    BackgroundColor #E8F5E9
+    BorderColor #1B5E20
+    FontColor #1B5E20
+    FontSize 12
+}
+skinparam package {
+    BackgroundColor #F9FBE7
+    BorderColor #558B2F
+    FontColor #33691E
+    FontSize 13
+    FontStyle bold
+}
+skinparam database {
+    BackgroundColor #E3F2FD
+    BorderColor #1565C0
+    FontColor #0D47A1
+}
+skinparam actor {
+    BackgroundColor #C8E6C9
+    BorderColor #1B5E20
+    FontColor #1B5E20
+    FontStyle bold
+}
+skinparam ArrowColor #2E7D32
+skinparam ArrowFontColor #1B5E20
+skinparam ArrowFontSize 11
+skinparam NoteBackgroundColor #FFFDE7
+skinparam NoteBorderColor #F9A825
+
+' ── Actors ──────────────────────────────────────────────────
+actor "Admin"       as Adm
+actor "Registrar"   as Reg
+actor "Lecturer"    as Lec
+actor "Student"     as Stu
+
+' ── Module 1 ────────────────────────────────────────────────
+package "Module 1: Authentication & User Management" {
+    rectangle "Login / Logout"                          as M1A
+    rectangle "Role Assignment\n(Admin / Registrar\n/ Lecturer / Student)" as M1B
+    rectangle "Session Management"                      as M1C
+}
+
+' ── Module 2 ────────────────────────────────────────────────
+package "Module 2: Student & Course Management" {
+    rectangle "Register Student\n(student_id, programme\nyear_of_study)"   as M2A
+    rectangle "Manage Courses\n(code, title\ncredit_hours, semester)"       as M2B
+    rectangle "Enroll Student\nin Course"                                    as M2C
+    rectangle "Manage Departments\n& Faculties"                              as M2D
+}
+
+' ── Module 3 ────────────────────────────────────────────────
+package "Module 3: Mark Entry & Validation" {
+    rectangle "Enter CA Score\n(0 to 40)"       as M3A
+    rectangle "Enter Exam Score\n(0 to 60)"     as M3B
+    rectangle "Validate Scores\n(range check)"  as M3C
+    rectangle "Save Draft Marks\n(is_published=False)" as M3D
+}
+
+' ── Module 4 ────────────────────────────────────────────────
+package "Module 4: Grade Computation Engine" {
+    rectangle "Compute Total Score\n(CA + Exam)"                as M4A
+    rectangle "Assign Letter Grade\n(A / B+ / B / C+\n/ C / D / F)" as M4B
+    rectangle "Assign Grade Point\n(4.0 / 3.5 / 3.0\n/ 2.5 / 2.0 / 1.0 / 0.0)" as M4C
+    rectangle "Compute Semester GPA\n(GP x Credits / Credits)"  as M4D
+}
+
+' ── Module 5 ────────────────────────────────────────────────
+package "Module 5: Result Approval & Publication" {
+    rectangle "Lecturer Submits\nMarks for Approval"        as M5A
+    rectangle "Registrar Reviews\n& Approves Marks"         as M5B
+    rectangle "Publish Results\n(is_published = True)"      as M5C
+    rectangle "Send Notification\nto Students"              as M5D
+}
+
+' ── Module 6 ────────────────────────────────────────────────
+package "Module 6: Student Results Portal" {
+    rectangle "View Published\nResults"             as M6A
+    rectangle "View Semester GPA"                   as M6B
+    rectangle "View CGPA\n(All Semesters)"          as M6C
+    rectangle "Request & Download\nTranscript"      as M6D
+}
+
+' ── Module 7 ────────────────────────────────────────────────
+package "Module 7: Reports & Analytics" {
+    rectangle "Semester Pass/Fail\nReport"          as M7A
+    rectangle "Department\nPerformance Report"      as M7B
+    rectangle "Student Academic\nHistory"           as M7C
+}
+
+' ── Database ────────────────────────────────────────────────
+database "Database\n(SQLite / PostgreSQL)" as DB
+
+' ── Actor to Module ─────────────────────────────────────────
+Adm --> M1B  : assigns roles
+Adm --> M2A  : registers students
+Adm --> M2B  : manages courses
+Reg --> M5B  : approves marks
+Reg --> M7A  : views reports
+Lec --> M3A  : enters CA score
+Lec --> M3B  : enters exam score
+Lec --> M5A  : submits marks
+Stu --> M6A  : views results
+Stu --> M6D  : requests transcript
+
+' ── Internal Flows ──────────────────────────────────────────
+M1A --> M1C
+M1B --> M1C
+
+M2A --> M2C
+M2B --> M2C
+
+M3A --> M3C
+M3B --> M3C
+M3C --> M3D
+
+M3D --> M4A
+M4A --> M4B
+M4B --> M4C
+M4C --> M4D
+
+M4D --> M5A
+M5A --> M5B
+M5B --> M5C
+M5C --> M5D
+M5C --> M6A
+
+M6A --> M6B
+M6B --> M6C
+M6C --> M6D
+
+M5C --> M7A
+M7A --> M7B
+M7B --> M7C
+
+' ── Persistence ─────────────────────────────────────────────
+M1C --> DB
+M2A --> DB
+M2B --> DB
+M3D --> DB
+M4D --> DB
+M5C --> DB
+M6D --> DB
+M7C --> DB
+
+' ── Notes ───────────────────────────────────────────────────
+note bottom of M4B
+  A  >= 80  GP=4.0
+  B+ >= 75  GP=3.5
+  B  >= 70  GP=3.0
+  C+ >= 65  GP=2.5
+  C  >= 60  GP=2.0
+  D  >= 50  GP=1.0
+  F  <  50  GP=0.0
+end note
+
+note bottom of M3C
+  CA max  = 40
+  Exam max = 60
+  Total max = 100
+end note
+
+@enduml
