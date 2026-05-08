@@ -1,32 +1,33 @@
-@startuml AUCA_Activity_Diagram
+@startuml AUCA_Workload_Activity
 
 ' ============================================================
-'  AUCA School Result Management System
+'  AUCA Smart Academic Workload &
+'  Lecturer Performance Management System
 '  ACTIVITY DIAGRAM
-'  AD1 - Mark Entry & Grade Computation
-'  AD2 - Result Approval & Publication
-'  AD3 - Student Result Viewing
+'  AD1 - Workload Assignment Workflow
+'  AD2 - Student Feedback & KPI Computation
+'  AD3 - Performance Report Viewing
 ' ============================================================
 
 skinparam backgroundColor #FAFAFA
 skinparam activity {
-    BackgroundColor #E8F5E9
-    BorderColor #1B5E20
-    FontColor #1B5E20
+    BackgroundColor #E3F2FD
+    BorderColor #1565C0
+    FontColor #0D47A1
     FontSize 12
     DiamondBackgroundColor #FFF9C4
     DiamondBorderColor #F9A825
     DiamondFontColor #E65100
-    ArrowColor #2E7D32
-    ArrowFontColor #1B5E20
+    ArrowColor #1565C0
+    ArrowFontColor #0D47A1
     ArrowFontSize 11
-    StartColor #1B5E20
+    StartColor #1A237E
     EndColor #B71C1C
-    BarColor #1B5E20
+    BarColor #1565C0
 }
 skinparam swimlane {
-    BorderColor #558B2F
-    TitleFontColor #33691E
+    BorderColor #283593
+    TitleFontColor #1A237E
     TitleFontSize 13
     TitleFontStyle bold
 }
@@ -34,197 +35,201 @@ skinparam NoteBackgroundColor #FFFDE7
 skinparam NoteBorderColor #F9A825
 
 ' ============================================================
-'  AD1 — Mark Entry & Grade Computation
+'  AD1 — Workload Assignment Workflow
 ' ============================================================
-|#C8E6C9| Lecturer |
-|#E3F2FD| System   |
-|#FFE0B2| Registrar|
+|#BBDEFB| Head of Department (HoD) |
+|#E3F2FD| System                   |
+|#C8E6C9| Lecturer                 |
 
-title AD1 — Mark Entry, Grade Computation and Submission
+title AD1 — Workload Assignment Workflow (AUCA)
 
-|Lecturer|
+|Head of Department (HoD)|
 start
-:Open Mark Entry Page;
-:Select Course and Semester;
-:Select Student from list;
-:Enter CA Score (0 to 40);
-:Enter Exam Score (0 to 60);
-:Click Save Mark;
+:Login to AcademiQ System;
+:Open Workload Assignment Page;
+:Select Lecturer from department;
+:Select Course to assign;
+:Enter Contact Hours;
+:Click Assign Course;
 
 |System|
-:Receive mark entry request;
+:Receive assignment request;
+:Fetch lecturer profile;
+:Calculate current workload\n(sum of approved hours);
 
-if (CA Score valid?\n0 <= CA <= 40) then (NO)
-    :Return error message\n"CA score must be 0-40";
-    |Lecturer|
-    :Correct CA Score;
+if (Lecturer exists?) then (NO)
+    :Return error\n"Lecturer not found";
+    |Head of Department (HoD)|
+    :Select valid lecturer;
     |System|
 else (YES)
-    if (Exam Score valid?\n0 <= Exam <= 60) then (NO)
-        :Return error message\n"Exam score must be 0-60";
-        |Lecturer|
-        :Correct Exam Score;
+    if (current_load + new_hours\n<= max_hours (20)?) then (NO)
+        :Return PolicyViolationError\n"Exceeds maximum 20 hours";
+        note right
+          AUCA Policy:
+          Max = 20 contact
+          hours per semester
+        end note
+        |Head of Department (HoD)|
+        :Reduce contact hours\nor choose another lecturer;
         |System|
     else (YES)
-        :Compute Total Score\nTotal = CA + Exam;
-        note right
-          Example:
-          CA = 30, Exam = 55
-          Total = 85
-        end note
-
-        if (Total >= 80?) then (YES)
-            :Grade = A  |  GP = 4.0;
-        elseif (Total >= 75?) then (YES)
-            :Grade = B+ |  GP = 3.5;
-        elseif (Total >= 70?) then (YES)
-            :Grade = B  |  GP = 3.0;
-        elseif (Total >= 65?) then (YES)
-            :Grade = C+ |  GP = 2.5;
-        elseif (Total >= 60?) then (YES)
-            :Grade = C  |  GP = 2.0;
-        elseif (Total >= 50?) then (YES)
-            :Grade = D  |  GP = 1.0;
-        else (NO — Total < 50)
-            :Grade = F  |  GP = 0.0;
-        endif
-
-        :Save Mark to Database\nis_published = False;
-        :Return success response\n{grade, total, grade_point};
+        :Create WorkloadAssignment\nstatus = PENDING;
+        :Save to Database;
+        :Send notification\nto Lecturer;
 
         |Lecturer|
-        :View saved mark confirmation;
+        :Receive assignment notification;
+        :Review assignment details\n(course, hours, semester);
 
-        if (More students\nto enter?) then (YES)
-            :Select next student;
+        if (Accept assignment?) then (YES)
             |System|
+            :Update status = APPROVED;
+            :Update workload totals;
+            :Notify HoD of acceptance;
+            |Head of Department (HoD)|
+            :View updated workload dashboard;
         else (NO)
-            :Click Submit for Approval;
-            |Registrar|
-            :Receive submission notification;
+            |System|
+            :Update status = REJECTED;
+            :Notify HoD of rejection;
+            |Head of Department (HoD)|
+            :Assign to another lecturer;
         endif
     endif
 endif
 
-|Registrar|
+|Head of Department (HoD)|
 stop
 
 ' ============================================================
-'  AD2 — Result Approval & Publication
+'  AD2 — Student Feedback & KPI Computation
 ' ============================================================
-newpage AD2 — Result Approval and Publication Workflow
+newpage AD2 — Student Feedback Submission and KPI Computation
 
-|#FFE0B2| Registrar |
-|#E3F2FD| System    |
-|#BBDEFB| Student   |
+|#F8BBD0| Student  |
+|#E3F2FD| System   |
 
-title AD2 — Result Approval and Publication Workflow
-
-|Registrar|
-start
-:Login to System;
-:Open Dashboard;
-:Select Course and Semester to review;
-:View all submitted marks;
-
-if (Marks correct\nand complete?) then (NO)
-    :Return marks to Lecturer\nwith correction comments;
-    note right
-      Lecturer must
-      correct and
-      resubmit marks
-    end note
-    stop
-else (YES)
-    :Click Publish All Marks;
-
-    |System|
-    :Receive publish request\n{course_id, semester};
-    :Fetch all marks for\ncourse and semester;
-
-    fork
-        :Set is_published = True\nfor each mark;
-    fork again
-        :Compute Semester GPA\nfor each student;
-    end fork
-
-    :Save all updates to Database;
-    :Send notification to students\n"Your results are now available";
-
-    |Student|
-    :Receive notification;
-    :Login to Results Portal;
-    :View published results and GPA;
-    stop
-endif
-
-' ============================================================
-'  AD3 — Student Views Results
-' ============================================================
-newpage AD3 — Student Result Viewing Workflow
-
-|#BBDEFB| Student |
-|#E3F2FD| System  |
-
-title AD3 — Student Result Viewing Workflow
+title AD2 — Student Feedback Submission and KPI Computation
 
 |Student|
 start
-:Open AUCA Results Portal\nhttp://127.0.0.1:5000;
-:Enter Email and Password;
+:Login to AcademiQ;
+:Open Feedback Page;
+:Select Course;
+:Select Lecturer;
+:Choose Score (1 to 5);
+:Enter optional comment;
+:Click Submit Feedback;
 
 |System|
-:Validate credentials\nagainst database;
+:Receive feedback request;
 
-if (Credentials valid?) then (NO)
-    :Show error\n"Invalid email or password";
+if (Score valid?\n1 <= score <= 5) then (NO)
+    :Return error\n"Score must be between 1 and 5";
     |Student|
-    :Re-enter credentials;
+    :Correct score;
     |System|
 else (YES)
-    :Create user session;
-    :Redirect to Dashboard;
+    :Save Feedback to Database;
+    :Trigger KPI recalculation;
+
+    fork
+        :Fetch average feedback score\nfor lecturer this semester\nSELECT AVG(score)...;
+    fork again
+        :Fetch approved workload\ntotal contact hours\nfor lecturer this semester;
+    end fork
+
+    :Compute feedback component\n= (avg_score / 5) x 60;
+    note right
+      Example:
+      avg = 4.5
+      feedback = (4.5/5) x 60 = 54
+    end note
+
+    :Compute workload component\n= min(total_hours / 20, 1) x 40;
+    note right
+      Example:
+      hours = 10
+      workload = (10/20) x 40 = 20
+    end note
+
+    :Compute KPI Score\n= feedback + workload;
+    note right
+      KPI = 54 + 20 = 74.0
+      Range: 0 to 100
+    end note
+
+    :Save PerformanceRecord\n(kpi_score, avg_feedback,\ncourses_taught, total_hours);
+
+    :Return success response\n{feedback_id};
 
     |Student|
-    :Click My Results;
-    :Select Semester (e.g. 2024-S1);
+    :See "Feedback submitted!" message;
+endif
 
-    |System|
-    :Fetch student profile by user_id;
-    :Fetch published marks\nfor student and semester;
+|Student|
+stop
 
-    if (Published marks\nexist?) then (NO)
-        :Return empty list\n"No published results yet";
-        |Student|
-        :See no results message;
-    else (YES)
-        :Compute Semester GPA\nGPA = Sum(GP x Credits)\n     / Sum(Credits);
-        :Return results JSON\n{results[], gpa};
+' ============================================================
+'  AD3 — Performance Report Viewing
+' ============================================================
+newpage AD3 — Performance Report Viewing Workflow
 
-        |Student|
-        :View results table;
-        note right
-          Code  | CA | Exam | Total | Grade | GP
-          IT101 | 30 |  55  |  85   |   A   | 4.0
-          IT201 | 25 |  48  |  73   |   B   | 3.0
-          IT301 | 28 |  50  |  78   |  B+   | 3.5
-          Semester GPA = 3.50
-        end note
+|#FFE0B2| Admin / HR Admin |
+|#E3F2FD| System           |
 
-        if (Want full\ntranscript?) then (YES)
-            |System|
-            :Fetch all published marks\nfrom all semesters;
-            :Compute CGPA;
-            :Return full transcript;
-            |Student|
-            :View full transcript\nwith CGPA;
-        else (NO)
-            :View another semester\nor logout;
-        endif
+title AD3 — Performance Report Viewing Workflow
+
+|Admin / HR Admin|
+start
+:Login to AcademiQ;
+:Open Performance Page;
+:Enter Semester (e.g. 2024-S1);
+:Click Load Report;
+
+|System|
+:Receive report request;
+:Fetch all PerformanceRecords\nfor semester;
+
+if (Records exist?) then (NO)
+    :Return empty list\n"No performance data yet";
+    |Admin / HR Admin|
+    :See no data message;
+else (YES)
+    :Sort records by\nKPI score descending;
+    :Return ranked list\n{lecturer_id, kpi_score,\navg_feedback, courses_taught,\ntotal_hours};
+
+    |Admin / HR Admin|
+    :View ranked performance table;
+    note right
+      KPI >= 80: Excellent
+      KPI >= 60: Good
+      KPI >= 40: Average
+      KPI <  40: Needs Improvement
+    end note
+
+    if (Want lecturer\nhistory?) then (YES)
+        |System|
+        :Fetch all PerformanceRecords\nfor specific lecturer\n(all semesters);
+        :Return history list;
+        |Admin / HR Admin|
+        :View lecturer KPI\ntrend over semesters;
+    else (NO)
+        :Stay on semester view;
+    endif
+
+    if (Export report?) then (YES)
+        |System|
+        :Generate report data;
+        |Admin / HR Admin|
+        :Download / print report;
+    else (NO)
+        :Logout or view\nanother semester;
     endif
 endif
 
-|Student|
+|Admin / HR Admin|
 stop
 
 @enduml

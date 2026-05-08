@@ -1,17 +1,22 @@
 # PHASE 1 — System Analysis & Design
 ## Topic: Smart Academic Workload & Lecturer Performance Management System
-## Case Study: Nexus University (NXU)
+## Case Study: Adventist University of Central Africa (AUCA)
 
 ---
 
 ## i. General Description & Analysis
 
-Nexus University (NXU) is a mid-sized private university with 12 faculties, 
-over 200 lecturers, and approximately 8,000 enrolled students. Academic 
-administration is currently handled through spreadsheets, paper forms, and 
-disconnected email threads. The Registrar's Office manually assigns course 
-loads to lecturers each semester, while the HR department separately tracks 
-performance appraisals with no link to actual teaching data.
+Adventist University of Central Africa (AUCA) is a private Christian university
+located in Kigali, Rwanda. It offers undergraduate and postgraduate programmes
+across faculties including Business, Education, Theology, and Information
+Technology. AUCA has over 3,000 enrolled students and approximately 150
+academic staff members.
+
+Currently, academic workload allocation is handled manually by Heads of
+Department using spreadsheets and paper forms. Lecturer performance appraisals
+are conducted separately by the HR department with no link to actual teaching
+data, student feedback, or contact hours. This creates inconsistencies,
+overloads, and accountability gaps across the institution.
 
 **Key Stakeholders:**
 - Vice Chancellor / Academic Board
@@ -28,10 +33,10 @@ performance appraisals with no link to actual teaching data.
 - No audit trail for workload decisions
 - Duplicate data entry across HR, Registrar, and Faculty systems
 
-**Proposed Solution — AcademiQ:**
+**Proposed Solution — AcademiQ (AUCA):**
 A web-based system that centralises course assignment, workload calculation,
-student feedback collection, and performance scoring into a single platform,
-enforcing university policy rules automatically.
+student feedback collection, and KPI-based performance scoring into a single
+platform, enforcing AUCA policy rules automatically.
 
 ---
 
@@ -70,7 +75,7 @@ enforcing university policy rules automatically.
 
 ---
 
-## iii. Problems Faced by NXU
+## iii. Problems Faced by AUCA
 
 | # | Problem | Impact |
 |---|---------|--------|
