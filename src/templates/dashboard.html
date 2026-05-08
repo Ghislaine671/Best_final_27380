@@ -2,99 +2,215 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>AcademiQ AUCA — Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AcademiQ — Dashboard | AUCA</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<nav>
-    <span class="brand">AcademiQ — AUCA Workload &amp; Performance System</span>
-    <div>
-        <a href="/dashboard">Dashboard</a>
-        <a href="/workload-page">Workload</a>
-        <a href="/feedback-page">Feedback</a>
-        <a href="/performance-page">Performance</a>
-        <a href="#" onclick="logout()">Logout</a>
-    </div>
-</nav>
-<div class="container">
-    <h1>Dashboard — Semester Overview</h1>
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="number" id="s-total">—</div>
-            <div class="label">Total Lecturers Tracked</div>
+<div class="layout">
+
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand">🎓 AcademiQ</div>
+            <div class="brand-sub">AUCA Workload &amp; Performance System</div>
         </div>
-        <div class="stat-card">
-            <div class="number" id="s-avg">—</div>
-            <div class="label">Average KPI Score</div>
+        <div class="sidebar-user">
+            <div class="user-name" id="sb-name">Loading...</div>
+            <div class="user-role" id="sb-role"></div>
         </div>
-        <div class="stat-card">
-            <div class="number" id="s-top">—</div>
-            <div class="label">Top KPI Score</div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Main</div>
+            <a href="/dashboard"       class="nav-item active"><span class="nav-icon">📊</span> Dashboard</a>
+            <div class="nav-section">Management</div>
+            <a href="/workload-page"   class="nav-item"><span class="nav-icon">📋</span> Workload Assignment</a>
+            <a href="/feedback-page"   class="nav-item"><span class="nav-icon">⭐</span> Submit Feedback</a>
+            <a href="/performance-page"class="nav-item"><span class="nav-icon">📈</span> Performance Reports</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="logout-btn" onclick="logout()">🚪 Logout</button>
         </div>
-    </div>
-    <div class="card">
-        <h2>Lecturer Performance Report — 2024-S1</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Lecturer ID</th>
-                    <th>Courses Taught</th>
-                    <th>Total Hours</th>
-                    <th>Avg Feedback</th>
-                    <th>KPI Score</th>
-                    <th>Grade</th>
-                </tr>
-            </thead>
-            <tbody id="perf-body">
-                <tr><td colspan="6" style="text-align:center;color:#aaa">Loading...</td></tr>
-            </tbody>
-        </table>
+    </aside>
+
+    <!-- ── Main Content ── -->
+    <div class="main-content">
+        <div class="topbar">
+            <div>
+                <div class="topbar-title">Dashboard</div>
+                <div class="topbar-sub">Smart Academic Workload &amp; Lecturer Performance Overview</div>
+            </div>
+            <div class="topbar-right">
+                <span class="semester-badge">📅 Semester: 2024-S1</span>
+            </div>
+        </div>
+
+        <div class="page-body">
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👨‍🏫</div>
+                    <div class="stat-number" id="s-lecturers">—</div>
+                    <div class="stat-label">Lecturers Tracked</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-number" id="s-approved">—</div>
+                    <div class="stat-label">Approved Assignments</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-number" id="s-pending">—</div>
+                    <div class="stat-label">Pending Assignments</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-number" id="s-avgkpi">—</div>
+                    <div class="stat-label">Average KPI Score</div>
+                </div>
+            </div>
+
+            <!-- Performance Table -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">📊 Lecturer Performance Report — 2024-S1</div>
+                        <div class="card-sub">Ranked by KPI Score (Feedback 60% + Workload 40%)</div>
+                    </div>
+                    <button class="btn btn-outline btn-sm" onclick="loadDashboard()">🔄 Refresh</button>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Lecturer ID</th>
+                                <th>Courses Taught</th>
+                                <th>Total Hours</th>
+                                <th>Avg Feedback</th>
+                                <th>KPI Score</th>
+                                <th>KPI Bar</th>
+                                <th>Grade</th>
+                            </tr>
+                        </thead>
+                        <tbody id="perf-body">
+                            <tr class="empty-row"><td colspan="8">Loading performance data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- KPI Formula Info -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">ℹ️ KPI Formula — AUCA Policy</div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;font-size:14px">
+                    <div style="background:#e8eaf6;padding:16px;border-radius:8px">
+                        <strong style="color:#1a237e">Feedback Component (60%)</strong><br><br>
+                        = (avg_feedback_score / 5) × 60<br><br>
+                        <em>Based on student ratings (1–5)</em>
+                    </div>
+                    <div style="background:#e8f5e9;padding:16px;border-radius:8px">
+                        <strong style="color:#2e7d32">Workload Component (40%)</strong><br><br>
+                        = min(total_hours / 20, 1) × 40<br><br>
+                        <em>Max 20 contact hours per semester</em>
+                    </div>
+                    <div style="background:#fff3e0;padding:16px;border-radius:8px">
+                        <strong style="color:#e65100">KPI Score (0–100)</strong><br><br>
+                        = Feedback + Workload<br><br>
+                        <em>≥80 Excellent | ≥60 Good | ≥40 Average</em>
+                    </div>
+                </div>
+            </div>
+
+        </div>
     </div>
 </div>
+
 <script>
-function kpiGrade(s) {
-    if (s >= 80) return '<span class="kpi-high">Excellent</span>';
-    if (s >= 60) return '<span class="kpi-high">Good</span>';
-    if (s >= 40) return '<span class="kpi-medium">Average</span>';
-    return '<span class="kpi-low">Needs Improvement</span>';
-}
 function kpiClass(s) {
-    if (s >= 60) return 'kpi-high';
-    if (s >= 40) return 'kpi-medium';
-    return 'kpi-low';
+    if (s >= 80) return 'kpi-excellent';
+    if (s >= 60) return 'kpi-good';
+    if (s >= 40) return 'kpi-average';
+    return 'kpi-poor';
 }
+function kpiGrade(s) {
+    if (s >= 80) return '🌟 Excellent';
+    if (s >= 60) return '✅ Good';
+    if (s >= 40) return '⚠️ Average';
+    return '❌ Needs Improvement';
+}
+function kpiBarColor(s) {
+    if (s >= 80) return '#1b5e20';
+    if (s >= 60) return '#2e7d32';
+    if (s >= 40) return '#e65100';
+    return '#c62828';
+}
+
 async function loadDashboard() {
     const res = await fetch('/performance/semester/2024-S1');
     if (res.status === 401) { window.location.href = '/'; return; }
     const data = await res.json();
     const tbody = document.getElementById('perf-body');
+
     if (!data.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#aaa">No data yet. Assign workload and collect feedback first.</td></tr>';
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="8">No performance data yet. Assign workload and collect feedback first.</td></tr>';
+        document.getElementById('s-lecturers').textContent = '0';
+        document.getElementById('s-avgkpi').textContent = '0.0';
         return;
     }
-    let total = 0;
-    let top = 0;
-    tbody.innerHTML = data.map(r => {
-        total += r.kpi_score;
-        if (r.kpi_score > top) top = r.kpi_score;
+
+    let totalKpi = 0;
+    tbody.innerHTML = data.map((r, i) => {
+        totalKpi += r.kpi_score;
         return `<tr>
-            <td>${r.lecturer_id}</td>
+            <td><strong>${i + 1}</strong></td>
+            <td>Lecturer #${r.lecturer_id}</td>
             <td>${r.courses_taught}</td>
             <td>${r.total_hours}h</td>
-            <td>${r.avg_feedback_score.toFixed(1)} / 5.0</td>
+            <td>⭐ ${r.avg_feedback_score.toFixed(1)} / 5.0</td>
             <td class="${kpiClass(r.kpi_score)}">${r.kpi_score.toFixed(1)}</td>
+            <td style="min-width:120px">
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar" style="width:${r.kpi_score}%;background:${kpiBarColor(r.kpi_score)}"></div>
+                </div>
+            </td>
             <td>${kpiGrade(r.kpi_score)}</td>
         </tr>`;
     }).join('');
-    document.getElementById('s-total').textContent = data.length;
-    document.getElementById('s-avg').textContent = (total / data.length).toFixed(1);
-    document.getElementById('s-top').textContent = top.toFixed(1);
+
+    document.getElementById('s-lecturers').textContent = data.length;
+    document.getElementById('s-avgkpi').textContent = (totalKpi / data.length).toFixed(1);
 }
+
+async function loadStats() {
+    const res = await fetch('/workload/lecturer/1?semester=2024-S1');
+    if (!res.ok) return;
+    const data = await res.json();
+    const approved = data.filter(a => a.status === 'approved').length;
+    const pending  = data.filter(a => a.status === 'pending').length;
+    document.getElementById('s-approved').textContent = approved;
+    document.getElementById('s-pending').textContent  = pending;
+}
+
+async function loadUser() {
+    const res = await fetch('/auth/me');
+    if (res.ok) {
+        const u = await res.json();
+        document.getElementById('sb-name').textContent = u.name;
+        document.getElementById('sb-role').textContent = u.role.toUpperCase();
+    }
+}
+
 async function logout() {
     await fetch('/auth/logout', {method: 'POST'});
     window.location.href = '/';
 }
+
 loadDashboard();
+loadStats();
+loadUser();
 </script>
 </body>
 </html>

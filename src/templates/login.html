@@ -2,38 +2,51 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>AcademiQ AUCA — Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AcademiQ — Login | AUCA</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <div class="login-wrapper">
     <div class="login-box">
+        <div class="login-logo">
+            <div class="logo-icon">🎓</div>
+        </div>
         <h1>AcademiQ</h1>
         <p class="subtitle">
             Adventist University of Central Africa<br>
-            Smart Academic Workload &amp; Lecturer Performance System
+            Smart Academic Workload &amp; Lecturer Performance Management System
         </p>
-        <div class="alert alert-error" id="err"></div>
-        <div class="form-group">
+
+        <div class="alert alert-error" id="err">
+            ⚠️ Invalid email or password. Please try again.
+        </div>
+
+        <div class="form-group" style="margin-bottom:16px">
             <label>Email Address</label>
-            <input type="email" id="email" placeholder="you@auca.ac.rw">
+            <input type="email" id="email" placeholder="you@auca.ac.rw" autofocus>
         </div>
-        <div class="form-group">
+        <div class="form-group" style="margin-bottom:24px">
             <label>Password</label>
-            <input type="password" id="password" placeholder="••••••••">
+            <input type="password" id="password" placeholder="Enter your password">
         </div>
-        <button onclick="doLogin()">Sign In</button>
-        <p style="margin-top:14px;font-size:12px;color:#aaa;text-align:center;">
-            Admin: admin@auca.ac.rw / admin123<br>
-            HoD: jp.habimana@auca.ac.rw / hod123<br>
-            Lecturer: e.nkurunziza@auca.ac.rw / lec123
-        </p>
+
+        <button class="btn btn-primary btn-full" onclick="doLogin()">
+            🔐 Sign In to AcademiQ
+        </button>
+
+        <div class="demo-accounts">
+            <strong>Demo Accounts</strong>
+            👤 Admin: admin@auca.ac.rw / admin123<br>
+            👤 HoD: jp.habimana@auca.ac.rw / hod123<br>
+            👤 Lecturer: e.nkurunziza@auca.ac.rw / lec123
+        </div>
     </div>
 </div>
 <script>
 async function doLogin() {
     const err = document.getElementById('err');
-    err.style.display = 'none';
+    err.classList.remove('show');
     const res = await fetch('/auth/login', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
@@ -45,8 +58,7 @@ async function doLogin() {
     if (res.ok) {
         window.location.href = '/dashboard';
     } else {
-        err.textContent = 'Invalid email or password.';
-        err.style.display = 'block';
+        err.classList.add('show');
     }
 }
 document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });

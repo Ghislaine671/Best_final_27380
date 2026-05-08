@@ -1,7 +1,7 @@
 """Authentication routes: login and logout."""
 
 from flask import Blueprint, request, jsonify
-from flask_login import login_user, logout_user, login_required
+from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import check_password_hash
 from ..repositories.repositories import UserRepository
 
@@ -39,3 +39,14 @@ def logout():
     """End the current user session."""
     logout_user()
     return jsonify({"message": "Logged out."}), 200
+
+
+@auth_bp.get("/me")
+@login_required
+def me():
+    """Return the current logged-in user info."""
+    return jsonify({
+        "id": current_user.id,
+        "name": current_user.name,
+        "role": current_user.role.value,
+    }), 200

@@ -2,74 +2,131 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>AcademiQ AUCA — Performance</title>
+    <title>AcademiQ — Performance | AUCA</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<nav>
-    <span class="brand">AcademiQ — AUCA Workload &amp; Performance System</span>
-    <div>
-        <a href="/dashboard">Dashboard</a>
-        <a href="/workload-page">Workload</a>
-        <a href="/feedback-page">Feedback</a>
-        <a href="/performance-page">Performance</a>
-        <a href="#" onclick="logout()">Logout</a>
-    </div>
-</nav>
-<div class="container">
-    <h1>Lecturer Performance Reports</h1>
-
-    <div class="card">
-        <h2>Semester Report</h2>
-        <div style="display:flex;gap:12px;margin-bottom:16px">
-            <input type="text" id="semester" value="2024-S1" style="flex:1">
-            <button class="btn-sm" onclick="loadReport()" style="width:auto;padding:10px 20px">Load Report</button>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand">🎓 AcademiQ</div>
+            <div class="brand-sub">AUCA Workload &amp; Performance System</div>
         </div>
-        <table>
-            <thead>
-                <tr>
-                    <th>Lecturer ID</th>
-                    <th>Courses Taught</th>
-                    <th>Total Hours</th>
-                    <th>Avg Feedback</th>
-                    <th>KPI Score</th>
-                    <th>Performance Grade</th>
-                </tr>
-            </thead>
-            <tbody id="report-body">
-                <tr><td colspan="6" style="text-align:center;color:#aaa">Click Load Report to view</td></tr>
-            </tbody>
-        </table>
-    </div>
-
-    <div class="card">
-        <h2>Lecturer KPI History</h2>
-        <div style="display:flex;gap:12px;margin-bottom:16px">
-            <input type="number" id="lecturer_id" placeholder="Lecturer ID" value="1" style="flex:1">
-            <button class="btn-sm" onclick="loadHistory()" style="width:auto;padding:10px 20px">Load History</button>
+        <div class="sidebar-user">
+            <div class="user-name" id="sb-name">Loading...</div>
+            <div class="user-role" id="sb-role"></div>
         </div>
-        <table>
-            <thead>
-                <tr><th>Semester</th><th>Courses</th><th>Hours</th><th>Avg Feedback</th><th>KPI Score</th></tr>
-            </thead>
-            <tbody id="history-body">
-                <tr><td colspan="5" style="text-align:center;color:#aaa">Click Load History to view</td></tr>
-            </tbody>
-        </table>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Main</div>
+            <a href="/dashboard"        class="nav-item"><span class="nav-icon">📊</span> Dashboard</a>
+            <div class="nav-section">Management</div>
+            <a href="/workload-page"    class="nav-item"><span class="nav-icon">📋</span> Workload Assignment</a>
+            <a href="/feedback-page"    class="nav-item"><span class="nav-icon">⭐</span> Submit Feedback</a>
+            <a href="/performance-page" class="nav-item active"><span class="nav-icon">📈</span> Performance Reports</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+        </div>
+    </aside>
+
+    <div class="main-content">
+        <div class="topbar">
+            <div>
+                <div class="topbar-title">📈 Lecturer Performance Reports</div>
+                <div class="topbar-sub">KPI scores ranked by semester — for HR and Academic Management</div>
+            </div>
+            <span class="semester-badge">📅 Semester: 2024-S1</span>
+        </div>
+
+        <div class="page-body">
+
+            <!-- Semester Report -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">📊 Semester Performance Report</div>
+                        <div class="card-sub">All lecturers ranked by KPI score</div>
+                    </div>
+                    <div style="display:flex;gap:10px;align-items:center">
+                        <input type="text" id="semester" value="2024-S1" style="width:130px;padding:8px 12px">
+                        <button class="btn btn-primary btn-sm" onclick="loadReport()">📊 Load Report</button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Lecturer ID</th>
+                                <th>Courses Taught</th>
+                                <th>Total Hours</th>
+                                <th>Avg Feedback</th>
+                                <th>KPI Score</th>
+                                <th>Progress</th>
+                                <th>Grade</th>
+                            </tr>
+                        </thead>
+                        <tbody id="report-body">
+                            <tr class="empty-row"><td colspan="8">Click Load Report to view data</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Lecturer History -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">📅 Lecturer KPI History</div>
+                        <div class="card-sub">Track KPI performance across all semesters</div>
+                    </div>
+                    <div style="display:flex;gap:10px;align-items:center">
+                        <input type="number" id="lecturer_id" value="1" style="width:130px;padding:8px 12px" placeholder="Lecturer ID">
+                        <button class="btn btn-outline btn-sm" onclick="loadHistory()">🔍 Load History</button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Semester</th>
+                                <th>Courses Taught</th>
+                                <th>Total Hours</th>
+                                <th>Avg Feedback</th>
+                                <th>KPI Score</th>
+                                <th>Grade</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-body">
+                            <tr class="empty-row"><td colspan="6">Enter Lecturer ID and click Load History</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
     </div>
 </div>
 <script>
-function kpiGrade(s) {
-    if (s >= 80) return '<span class="kpi-high">Excellent</span>';
-    if (s >= 60) return '<span class="kpi-high">Good</span>';
-    if (s >= 40) return '<span class="kpi-medium">Average</span>';
-    return '<span class="kpi-low">Needs Improvement</span>';
-}
 function kpiClass(s) {
-    if (s >= 60) return 'kpi-high';
-    if (s >= 40) return 'kpi-medium';
-    return 'kpi-low';
+    if (s >= 80) return 'kpi-excellent';
+    if (s >= 60) return 'kpi-good';
+    if (s >= 40) return 'kpi-average';
+    return 'kpi-poor';
 }
+function kpiGrade(s) {
+    if (s >= 80) return '🌟 Excellent';
+    if (s >= 60) return '✅ Good';
+    if (s >= 40) return '⚠️ Average';
+    return '❌ Needs Improvement';
+}
+function kpiBarColor(s) {
+    if (s >= 80) return '#1b5e20';
+    if (s >= 60) return '#2e7d32';
+    if (s >= 40) return '#e65100';
+    return '#c62828';
+}
+
 async function loadReport() {
     const sem = document.getElementById('semester').value;
     const res = await fetch(`/performance/semester/${sem}`);
@@ -77,37 +134,58 @@ async function loadReport() {
     const data = await res.json();
     const tbody = document.getElementById('report-body');
     if (!data.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#aaa">No records found for this semester</td></tr>';
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="8">No records found for this semester</td></tr>';
         return;
     }
-    tbody.innerHTML = data.map(r => `<tr>
-        <td>${r.lecturer_id}</td>
+    tbody.innerHTML = data.map((r, i) => `<tr>
+        <td><strong>#${i+1}</strong></td>
+        <td>Lecturer #${r.lecturer_id}</td>
         <td>${r.courses_taught}</td>
         <td>${r.total_hours}h</td>
-        <td>${r.avg_feedback_score.toFixed(1)} / 5.0</td>
+        <td>⭐ ${r.avg_feedback_score.toFixed(1)} / 5.0</td>
         <td class="${kpiClass(r.kpi_score)}">${r.kpi_score.toFixed(1)}</td>
+        <td style="min-width:120px">
+            <div class="progress-bar-wrap">
+                <div class="progress-bar" style="width:${r.kpi_score}%;background:${kpiBarColor(r.kpi_score)}"></div>
+            </div>
+        </td>
         <td>${kpiGrade(r.kpi_score)}</td>
     </tr>`).join('');
 }
+
 async function loadHistory() {
     const lid = document.getElementById('lecturer_id').value;
     const res = await fetch(`/performance/lecturer/${lid}`);
     const data = await res.json();
     const tbody = document.getElementById('history-body');
     if (!data.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#aaa">No records found</td></tr>';
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No records found for this lecturer</td></tr>';
         return;
     }
     tbody.innerHTML = data.map(r => `<tr>
         <td>${r.semester}</td>
         <td>${r.courses_taught}</td>
         <td>${r.total_hours}h</td>
-        <td>${r.avg_feedback_score.toFixed(1)} / 5.0</td>
+        <td>⭐ ${r.avg_feedback_score.toFixed(1)} / 5.0</td>
         <td class="${kpiClass(r.kpi_score)}">${r.kpi_score.toFixed(1)}</td>
+        <td>${kpiGrade(r.kpi_score)}</td>
     </tr>`).join('');
 }
-async function logout() { await fetch('/auth/logout',{method:'POST'}); window.location.href='/'; }
+
+async function loadUser() {
+    const res = await fetch('/auth/me');
+    if (res.ok) {
+        const u = await res.json();
+        document.getElementById('sb-name').textContent = u.name;
+        document.getElementById('sb-role').textContent = u.role.toUpperCase();
+    }
+}
+async function logout() {
+    await fetch('/auth/logout', {method: 'POST'});
+    window.location.href = '/';
+}
 loadReport();
+loadUser();
 </script>
 </body>
 </html>

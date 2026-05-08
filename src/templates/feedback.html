@@ -2,58 +2,130 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>AcademiQ AUCA — Feedback</title>
+    <title>AcademiQ — Feedback | AUCA</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<nav>
-    <span class="brand">AcademiQ — AUCA Workload &amp; Performance System</span>
-    <div>
-        <a href="/dashboard">Dashboard</a>
-        <a href="/workload-page">Workload</a>
-        <a href="/feedback-page">Feedback</a>
-        <a href="/performance-page">Performance</a>
-        <a href="#" onclick="logout()">Logout</a>
-    </div>
-</nav>
-<div class="container">
-    <h1>Submit Lecturer Feedback</h1>
-    <div class="card">
-        <div class="alert alert-success" id="ok"></div>
-        <div class="alert alert-error"   id="err"></div>
-        <div class="form-group">
-            <label>Course ID</label>
-            <input type="number" id="course_id" value="1">
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand">🎓 AcademiQ</div>
+            <div class="brand-sub">AUCA Workload &amp; Performance System</div>
         </div>
-        <div class="form-group">
-            <label>Lecturer ID</label>
-            <input type="number" id="lecturer_id" value="1">
+        <div class="sidebar-user">
+            <div class="user-name" id="sb-name">Loading...</div>
+            <div class="user-role" id="sb-role"></div>
         </div>
-        <div class="form-group">
-            <label>Score (1 = Poor, 5 = Excellent)</label>
-            <select id="score">
-                <option value="5">5 — Excellent</option>
-                <option value="4">4 — Good</option>
-                <option value="3">3 — Average</option>
-                <option value="2">2 — Below Average</option>
-                <option value="1">1 — Poor</option>
-            </select>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Main</div>
+            <a href="/dashboard"        class="nav-item"><span class="nav-icon">📊</span> Dashboard</a>
+            <div class="nav-section">Management</div>
+            <a href="/workload-page"    class="nav-item"><span class="nav-icon">📋</span> Workload Assignment</a>
+            <a href="/feedback-page"    class="nav-item active"><span class="nav-icon">⭐</span> Submit Feedback</a>
+            <a href="/performance-page" class="nav-item"><span class="nav-icon">📈</span> Performance Reports</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="logout-btn" onclick="logout()">🚪 Logout</button>
         </div>
-        <div class="form-group">
-            <label>Comment (optional)</label>
-            <textarea id="comment" rows="3" placeholder="Write your feedback here..."></textarea>
+    </aside>
+
+    <div class="main-content">
+        <div class="topbar">
+            <div>
+                <div class="topbar-title">⭐ Submit Lecturer Feedback</div>
+                <div class="topbar-sub">Rate your lecturer — feedback contributes 60% of the KPI score</div>
+            </div>
+            <span class="semester-badge">📅 Semester: 2024-S1</span>
         </div>
-        <button onclick="submitFeedback()">Submit Feedback</button>
-        <p style="margin-top:12px;font-size:12px;color:#aaa;">
-            Feedback contributes 60% of the lecturer KPI score.
-            KPI = (avg_score/5 × 60) + (workload_hours/20 × 40)
-        </p>
+
+        <div class="page-body">
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+
+                <!-- Feedback Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">📝 Feedback Form</div>
+                            <div class="card-sub">Your feedback is anonymous and helps improve teaching quality</div>
+                        </div>
+                    </div>
+                    <div class="alert alert-success" id="ok">✅ Feedback submitted! KPI has been updated.</div>
+                    <div class="alert alert-error"   id="err">❌ <span id="err-msg">Submission failed.</span></div>
+
+                    <div class="form-group" style="margin-bottom:16px">
+                        <label>Course ID</label>
+                        <input type="number" id="course_id" value="1" min="1">
+                    </div>
+                    <div class="form-group" style="margin-bottom:16px">
+                        <label>Lecturer ID</label>
+                        <input type="number" id="lecturer_id" value="1" min="1">
+                    </div>
+                    <div class="form-group" style="margin-bottom:16px">
+                        <label>Rating Score</label>
+                        <select id="score">
+                            <option value="5">⭐⭐⭐⭐⭐ — 5 Excellent</option>
+                            <option value="4">⭐⭐⭐⭐ — 4 Good</option>
+                            <option value="3">⭐⭐⭐ — 3 Average</option>
+                            <option value="2">⭐⭐ — 2 Below Average</option>
+                            <option value="1">⭐ — 1 Poor</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:24px">
+                        <label>Comment (optional)</label>
+                        <textarea id="comment" rows="4" placeholder="Share your experience with this lecturer..."></textarea>
+                    </div>
+                    <button class="btn btn-primary btn-full" onclick="submitFeedback()">
+                        ⭐ Submit Feedback
+                    </button>
+                </div>
+
+                <!-- KPI Info -->
+                <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">📊 How KPI is Calculated</div>
+                        </div>
+                        <div style="font-size:14px;line-height:2">
+                            <div style="background:#e8eaf6;padding:14px;border-radius:8px;margin-bottom:12px">
+                                <strong style="color:#1a237e">Feedback Component (60%)</strong><br>
+                                = (avg_feedback / 5) × 60
+                            </div>
+                            <div style="background:#e8f5e9;padding:14px;border-radius:8px;margin-bottom:12px">
+                                <strong style="color:#2e7d32">Workload Component (40%)</strong><br>
+                                = min(hours / 20, 1) × 40
+                            </div>
+                            <div style="background:#fff3e0;padding:14px;border-radius:8px">
+                                <strong style="color:#e65100">KPI Score = Feedback + Workload</strong><br>
+                                Range: 0 to 100
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">🏆 KPI Grade Scale</div>
+                        </div>
+                        <table>
+                            <thead><tr><th>KPI Score</th><th>Grade</th></tr></thead>
+                            <tbody>
+                                <tr><td>80 – 100</td><td class="kpi-excellent">🌟 Excellent</td></tr>
+                                <tr><td>60 – 79</td><td class="kpi-good">✅ Good</td></tr>
+                                <tr><td>40 – 59</td><td class="kpi-average">⚠️ Average</td></tr>
+                                <tr><td>0 – 39</td><td class="kpi-poor">❌ Needs Improvement</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
     </div>
 </div>
 <script>
 async function submitFeedback() {
     const ok=document.getElementById('ok'), err=document.getElementById('err');
-    ok.style.display=err.style.display='none';
+    ok.classList.remove('show'); err.classList.remove('show');
     const res = await fetch('/feedback/submit', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
@@ -66,15 +138,27 @@ async function submitFeedback() {
     });
     const data = await res.json();
     if (res.ok) {
-        ok.textContent = `Feedback #${data.feedback_id} submitted! KPI has been updated.`;
-        ok.style.display = 'block';
+        ok.textContent = `✅ Feedback #${data.feedback_id} submitted! Lecturer KPI has been updated.`;
+        ok.classList.add('show');
         document.getElementById('comment').value = '';
     } else {
-        err.textContent = data.error || 'Submission failed.';
-        err.style.display = 'block';
+        document.getElementById('err-msg').textContent = data.error || 'Submission failed.';
+        err.classList.add('show');
     }
 }
-async function logout() { await fetch('/auth/logout',{method:'POST'}); window.location.href='/'; }
+async function loadUser() {
+    const res = await fetch('/auth/me');
+    if (res.ok) {
+        const u = await res.json();
+        document.getElementById('sb-name').textContent = u.name;
+        document.getElementById('sb-role').textContent = u.role.toUpperCase();
+    }
+}
+async function logout() {
+    await fetch('/auth/logout', {method: 'POST'});
+    window.location.href = '/';
+}
+loadUser();
 </script>
 </body>
 </html>
