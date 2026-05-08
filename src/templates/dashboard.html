@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AcademiQ AUCA — Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav>
+    <span class="brand">AcademiQ — AUCA Workload &amp; Performance System</span>
+    <div>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/workload-page">Workload</a>
+        <a href="/feedback-page">Feedback</a>
+        <a href="/performance-page">Performance</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+</nav>
+<div class="container">
+    <h1>Dashboard — Semester Overview</h1>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="number" id="s-total">—</div>
+            <div class="label">Total Lecturers Tracked</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" id="s-avg">—</div>
+            <div class="label">Average KPI Score</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" id="s-top">—</div>
+            <div class="label">Top KPI Score</div>
+        </div>
+    </div>
+    <div class="card">
+        <h2>Lecturer Performance Report — 2024-S1</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Lecturer ID</th>
+                    <th>Courses Taught</th>
+                    <th>Total Hours</th>
+                    <th>Avg Feedback</th>
+                    <th>KPI Score</th>
+                    <th>Grade</th>
+                </tr>
+            </thead>
+            <tbody id="perf-body">
+                <tr><td colspan="6" style="text-align:center;color:#aaa">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>
+function kpiGrade(s) {
+    if (s >= 80) return '<span class="kpi-high">Excellent</span>';
+    if (s >= 60) return '<span class="kpi-high">Good</span>';
+    if (s >= 40) return '<span class="kpi-medium">Average</span>';
+    return '<span class="kpi-low">Needs Improvement</span>';
+}
+function kpiClass(s) {
+    if (s >= 60) return 'kpi-high';
+    if (s >= 40) return 'kpi-medium';
+    return 'kpi-low';
+}
+async function loadDashboard() {
+    const res = await fetch('/performance/semester/2024-S1');
+    if (res.status === 401) { window.location.href = '/'; return; }
+    const data = await res.json();
+    const tbody = document.getElementById('perf-body');
+    if (!data.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#aaa">No data yet. Assign workload and collect feedback first.</td></tr>';
+        return;
+    }
+    let total = 0;
+    let top = 0;
+    tbody.innerHTML = data.map(r => {
+        total += r.kpi_score;
+        if (r.kpi_score > top) top = r.kpi_score;
+        return `<tr>
+            <td>${r.lecturer_id}</td>
+            <td>${r.courses_taught}</td>
+            <td>${r.total_hours}h</td>
+            <td>${r.avg_feedback_score.toFixed(1)} / 5.0</td>
+            <td class="${kpiClass(r.kpi_score)}">${r.kpi_score.toFixed(1)}</td>
+            <td>${kpiGrade(r.kpi_score)}</td>
+        </tr>`;
+    }).join('');
+    document.getElementById('s-total').textContent = data.length;
+    document.getElementById('s-avg').textContent = (total / data.length).toFixed(1);
+    document.getElementById('s-top').textContent = top.toFixed(1);
+}
+async function logout() {
+    await fetch('/auth/logout', {method: 'POST'});
+    window.location.href = '/';
+}
+loadDashboard();
+</script>
+</body>
+</html>

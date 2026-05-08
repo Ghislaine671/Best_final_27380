@@ -7,6 +7,7 @@ from .routes.auth import auth_bp
 from .routes.workload import workload_bp
 from .routes.feedback import feedback_bp
 from .routes.performance import performance_bp
+from .routes.web import web_bp
 
 
 def create_app(config_override: dict | None = None) -> Flask:
@@ -38,6 +39,7 @@ def create_app(config_override: dict | None = None) -> Flask:
     login_manager.init_app(app)
     login_manager.login_view = "auth.login"
 
+    app.register_blueprint(web_bp)
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(workload_bp, url_prefix="/workload")
     app.register_blueprint(feedback_bp, url_prefix="/feedback")
@@ -63,25 +65,25 @@ def _seed_demo_data() -> None:
     if User.query.first():
         return  # already seeded
 
-    dept = Department(name="Computer Science", faculty="Engineering")
+    dept = Department(name="Information Technology", faculty="Science & Technology")
     db.session.add(dept)
     db.session.flush()
 
     admin_user = User(
-        name="Admin User",
-        email="admin@nxu.edu",
+        name="Admin AUCA",
+        email="admin@auca.ac.rw",
         password_hash=generate_password_hash("admin123"),
         role=Role.ADMIN,
     )
     hod_user = User(
-        name="Dr. Alice Mensah",
-        email="alice@nxu.edu",
+        name="Dr. Jean Pierre Habimana",
+        email="jp.habimana@auca.ac.rw",
         password_hash=generate_password_hash("hod123"),
         role=Role.HOD,
     )
     lec_user = User(
-        name="Mr. Bob Asante",
-        email="bob@nxu.edu",
+        name="Mr. Eric Nkurunziza",
+        email="e.nkurunziza@auca.ac.rw",
         password_hash=generate_password_hash("lec123"),
         role=Role.LECTURER,
     )
@@ -90,7 +92,7 @@ def _seed_demo_data() -> None:
 
     lecturer = Lecturer(
         user_id=lec_user.id,
-        staff_id="NXU-L001",
+        staff_id="AUCA-L001",
         department_id=dept.id,
         specialisations="Algorithms,Data Structures",
         max_hours=20,
@@ -98,11 +100,11 @@ def _seed_demo_data() -> None:
     db.session.add(lecturer)
 
     courses = [
-        Course(code="CS101", title="Intro to Programming",
+        Course(code="IT101", title="Introduction to Programming",
                credit_hours=3, semester="2024-S1", department_id=dept.id),
-        Course(code="CS201", title="Data Structures",
+        Course(code="IT201", title="Data Structures",
                credit_hours=3, semester="2024-S1", department_id=dept.id),
-        Course(code="CS301", title="Algorithms",
+        Course(code="IT301", title="Algorithms & Complexity",
                credit_hours=3, semester="2024-S1", department_id=dept.id),
     ]
     db.session.add_all(courses)

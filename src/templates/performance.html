@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AcademiQ AUCA — Performance</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav>
+    <span class="brand">AcademiQ — AUCA Workload &amp; Performance System</span>
+    <div>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/workload-page">Workload</a>
+        <a href="/feedback-page">Feedback</a>
+        <a href="/performance-page">Performance</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+</nav>
+<div class="container">
+    <h1>Lecturer Performance Reports</h1>
+
+    <div class="card">
+        <h2>Semester Report</h2>
+        <div style="display:flex;gap:12px;margin-bottom:16px">
+            <input type="text" id="semester" value="2024-S1" style="flex:1">
+            <button class="btn-sm" onclick="loadReport()" style="width:auto;padding:10px 20px">Load Report</button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Lecturer ID</th>
+                    <th>Courses Taught</th>
+                    <th>Total Hours</th>
+                    <th>Avg Feedback</th>
+                    <th>KPI Score</th>
+                    <th>Performance Grade</th>
+                </tr>
+            </thead>
+            <tbody id="report-body">
+                <tr><td colspan="6" style="text-align:center;color:#aaa">Click Load Report to view</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Lecturer KPI History</h2>
+        <div style="display:flex;gap:12px;margin-bottom:16px">
+            <input type="number" id="lecturer_id" placeholder="Lecturer ID" value="1" style="flex:1">
+            <button class="btn-sm" onclick="loadHistory()" style="width:auto;padding:10px 20px">Load History</button>
+        </div>
+        <table>
+            <thead>
+                <tr><th>Semester</th><th>Courses</th><th>Hours</th><th>Avg Feedback</th><th>KPI Score</th></tr>
+            </thead>
+            <tbody id="history-body">
+                <tr><td colspan="5" style="text-align:center;color:#aaa">Click Load History to view</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>
+function kpiGrade(s) {
+    if (s >= 80) return '<span class="kpi-high">Excellent</span>';
+    if (s >= 60) return '<span class="kpi-high">Good</span>';
+    if (s >= 40) return '<span class="kpi-medium">Average</span>';
+    return '<span class="kpi-low">Needs Improvement</span>';
+}
+function kpiClass(s) {
+    if (s >= 60) return 'kpi-high';
+    if (s >= 40) return 'kpi-medium';
+    return 'kpi-low';
+}
+async function loadReport() {
+    const sem = document.getElementById('semester').value;
+    const res = await fetch(`/performance/semester/${sem}`);
+    if (res.status === 401) { window.location.href='/'; return; }
+    const data = await res.json();
+    const tbody = document.getElementById('report-body');
+    if (!data.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#aaa">No records found for this semester</td></tr>';
+        return;
+    }
+    tbody.innerHTML = data.map(r => `<tr>
+        <td>${r.lecturer_id}</td>
+        <td>${r.courses_taught}</td>
+        <td>${r.total_hours}h</td>
+        <td>${r.avg_feedback_score.toFixed(1)} / 5.0</td>
+        <td class="${kpiClass(r.kpi_score)}">${r.kpi_score.toFixed(1)}</td>
+        <td>${kpiGrade(r.kpi_score)}</td>
+    </tr>`).join('');
+}
+async function loadHistory() {
+    const lid = document.getElementById('lecturer_id').value;
+    const res = await fetch(`/performance/lecturer/${lid}`);
+    const data = await res.json();
+    const tbody = document.getElementById('history-body');
+    if (!data.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#aaa">No records found</td></tr>';
+        return;
+    }
+    tbody.innerHTML = data.map(r => `<tr>
+        <td>${r.semester}</td>
+        <td>${r.courses_taught}</td>
+        <td>${r.total_hours}h</td>
+        <td>${r.avg_feedback_score.toFixed(1)} / 5.0</td>
+        <td class="${kpiClass(r.kpi_score)}">${r.kpi_score.toFixed(1)}</td>
+    </tr>`).join('');
+}
+async function logout() { await fetch('/auth/logout',{method:'POST'}); window.location.href='/'; }
+loadReport();
+</script>
+</body>
+</html>

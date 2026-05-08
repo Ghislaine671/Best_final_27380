@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AcademiQ AUCA — Login</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="login-wrapper">
+    <div class="login-box">
+        <h1>AcademiQ</h1>
+        <p class="subtitle">
+            Adventist University of Central Africa<br>
+            Smart Academic Workload &amp; Lecturer Performance System
+        </p>
+        <div class="alert alert-error" id="err"></div>
+        <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="you@auca.ac.rw">
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="••••••••">
+        </div>
+        <button onclick="doLogin()">Sign In</button>
+        <p style="margin-top:14px;font-size:12px;color:#aaa;text-align:center;">
+            Admin: admin@auca.ac.rw / admin123<br>
+            HoD: jp.habimana@auca.ac.rw / hod123<br>
+            Lecturer: e.nkurunziza@auca.ac.rw / lec123
+        </p>
+    </div>
+</div>
+<script>
+async function doLogin() {
+    const err = document.getElementById('err');
+    err.style.display = 'none';
+    const res = await fetch('/auth/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value
+        })
+    });
+    if (res.ok) {
+        window.location.href = '/dashboard';
+    } else {
+        err.textContent = 'Invalid email or password.';
+        err.style.display = 'block';
+    }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>
