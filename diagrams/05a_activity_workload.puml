@@ -1,0 +1,93 @@
+@startuml AUCA_Activity_AD1
+
+' ============================================================
+'  AUCA Smart Academic Workload &
+'  Lecturer Performance Management System
+'  ACTIVITY DIAGRAM — AD1
+'  Workload Assignment Workflow
+' ============================================================
+
+skinparam backgroundColor #FAFAFA
+skinparam ActivityBackgroundColor #E3F2FD
+skinparam ActivityBorderColor #1565C0
+skinparam ActivityFontColor #0D47A1
+skinparam ActivityFontSize 12
+skinparam ActivityDiamondBackgroundColor #FFF9C4
+skinparam ActivityDiamondBorderColor #F9A825
+skinparam ActivityDiamondFontColor #E65100
+skinparam ActivityArrowColor #1565C0
+skinparam ActivityStartColor #1A237E
+skinparam ActivityEndColor #B71C1C
+skinparam ActivityBarColor #1565C0
+skinparam NoteBackgroundColor #FFFDE7
+skinparam NoteBorderColor #F9A825
+skinparam SwimlaneBorderColor #283593
+skinparam SwimlaneTitleFontColor #1A237E
+skinparam SwimlaneTitleFontSize 13
+
+title AD1 — Workload Assignment Workflow (AUCA)
+
+|#BBDEFB| Head of Department |
+|#E8F5E9| System |
+|#C8E6C9| Lecturer |
+
+|Head of Department|
+start
+:Login to AcademiQ;
+:Open Workload Assignment Page;
+:Select Lecturer from department;
+:Select Course to assign;
+:Enter Contact Hours;
+:Click Assign Course;
+
+|System|
+:Receive assignment request;
+:Fetch lecturer profile from DB;
+:Calculate current workload;
+
+if (Lecturer found?) then (NO)
+    :Return error: Lecturer not found;
+    |Head of Department|
+    :Select a valid lecturer;
+    |System|
+else (YES)
+    if (current hours + new hours\n<= 20 max hours?) then (NO)
+        :Return PolicyViolationError;
+        note right
+          AUCA Policy:
+          Max = 20 contact
+          hours per semester
+        end note
+        |Head of Department|
+        :Reduce hours or\nchoose another lecturer;
+        |System|
+    else (YES)
+        :Create WorkloadAssignment\nstatus = PENDING;
+        :Save to Database;
+        :Send notification to Lecturer;
+
+        |Lecturer|
+        :Receive assignment notification;
+        :Review assignment details;
+
+        if (Accept assignment?) then (YES)
+            |System|
+            :Update status = APPROVED;
+            :Update workload totals;
+            :Notify HoD of acceptance;
+            |Head of Department|
+            :View updated workload dashboard;
+        else (NO)
+            |System|
+            :Update status = REJECTED;
+            :Notify HoD of rejection;
+            |Head of Department|
+            :Assign to another lecturer;
+        endif
+    endif
+endif
+
+|Head of Department|
+stop
+
+@enduml

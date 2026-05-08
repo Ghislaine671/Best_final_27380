@@ -1,0 +1,83 @@
+@startuml AUCA_Activity_AD3
+
+' ============================================================
+'  AUCA Smart Academic Workload &
+'  Lecturer Performance Management System
+'  ACTIVITY DIAGRAM — AD3
+'  Performance Report Viewing Workflow
+' ============================================================
+
+skinparam backgroundColor #FAFAFA
+skinparam ActivityBackgroundColor #E3F2FD
+skinparam ActivityBorderColor #1565C0
+skinparam ActivityFontColor #0D47A1
+skinparam ActivityFontSize 12
+skinparam ActivityDiamondBackgroundColor #FFF9C4
+skinparam ActivityDiamondBorderColor #F9A825
+skinparam ActivityDiamondFontColor #E65100
+skinparam ActivityArrowColor #1565C0
+skinparam ActivityStartColor #1A237E
+skinparam ActivityEndColor #B71C1C
+skinparam ActivityBarColor #1565C0
+skinparam NoteBackgroundColor #FFFDE7
+skinparam NoteBorderColor #F9A825
+skinparam SwimlaneBorderColor #283593
+skinparam SwimlaneTitleFontColor #1A237E
+skinparam SwimlaneTitleFontSize 13
+
+title AD3 — Performance Report Viewing Workflow (AUCA)
+
+|#FFE0B2| Admin or HR Admin |
+|#E8F5E9| System |
+
+|Admin or HR Admin|
+start
+:Login to AcademiQ;
+:Open Performance Page;
+:Enter Semester (e.g. 2024-S1);
+:Click Load Report;
+
+|System|
+:Receive report request;
+:Fetch all PerformanceRecords\nfor the semester;
+
+if (Records exist?) then (NO)
+    :Return empty list;
+    |Admin or HR Admin|
+    :See no data message;
+    :Assign workload and\ncollect feedback first;
+else (YES)
+    :Sort records by\nKPI score descending;
+    :Return ranked list;
+
+    |Admin or HR Admin|
+    :View ranked performance table;
+    note right
+      KPI >= 80 : Excellent
+      KPI >= 60 : Good
+      KPI >= 40 : Average
+      KPI <  40 : Needs Improvement
+    end note
+
+    if (View lecturer\nKPI history?) then (YES)
+        |System|
+        :Fetch all PerformanceRecords\nfor specific lecturer\nacross all semesters;
+        :Return history list;
+        |Admin or HR Admin|
+        :View lecturer KPI\ntrend over semesters;
+    else (NO)
+        :Stay on semester view;
+    endif
+
+    if (Export report?) then (YES)
+        |Admin or HR Admin|
+        :Download or print report;
+    else (NO)
+        :Logout or view\nanother semester;
+    endif
+endif
+
+|Admin or HR Admin|
+stop
+
+@enduml

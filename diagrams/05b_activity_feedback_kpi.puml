@@ -1,0 +1,92 @@
+@startuml AUCA_Activity_AD2
+
+' ============================================================
+'  AUCA Smart Academic Workload &
+'  Lecturer Performance Management System
+'  ACTIVITY DIAGRAM — AD2
+'  Student Feedback & KPI Computation Workflow
+' ============================================================
+
+skinparam backgroundColor #FAFAFA
+skinparam ActivityBackgroundColor #E3F2FD
+skinparam ActivityBorderColor #1565C0
+skinparam ActivityFontColor #0D47A1
+skinparam ActivityFontSize 12
+skinparam ActivityDiamondBackgroundColor #FFF9C4
+skinparam ActivityDiamondBorderColor #F9A825
+skinparam ActivityDiamondFontColor #E65100
+skinparam ActivityArrowColor #1565C0
+skinparam ActivityStartColor #1A237E
+skinparam ActivityEndColor #B71C1C
+skinparam ActivityBarColor #1565C0
+skinparam NoteBackgroundColor #FFFDE7
+skinparam NoteBorderColor #F9A825
+skinparam SwimlaneBorderColor #283593
+skinparam SwimlaneTitleFontColor #1A237E
+skinparam SwimlaneTitleFontSize 13
+
+title AD2 — Student Feedback Submission and KPI Computation (AUCA)
+
+|#F8BBD0| Student |
+|#E8F5E9| System |
+
+|Student|
+start
+:Login to AcademiQ;
+:Open Feedback Page;
+:Select Course;
+:Select Lecturer;
+:Choose Score (1 to 5);
+:Enter optional comment;
+:Click Submit Feedback;
+
+|System|
+:Receive feedback request;
+
+if (Score valid?\n1 <= score <= 5?) then (NO)
+    :Return error:\nScore must be between 1 and 5;
+    |Student|
+    :Correct the score;
+    |System|
+else (YES)
+    :Save Feedback to Database;
+    :Trigger KPI recalculation;
+
+    fork
+        :Fetch average feedback score\nfor lecturer this semester;
+    fork again
+        :Fetch total approved\ncontact hours for lecturer;
+    end fork
+
+    :Compute feedback component\n= (avg_score / 5) x 60;
+    note right
+      Example:
+      avg = 4.5
+      feedback = (4.5/5) x 60 = 54
+    end note
+
+    :Compute workload component\n= min(total_hours / 20, 1) x 40;
+    note right
+      Example:
+      hours = 10
+      workload = (10/20) x 40 = 20
+    end note
+
+    :Compute KPI Score\n= feedback + workload;
+    note right
+      KPI = 54 + 20 = 74.0
+      Range: 0 to 100
+    end note
+
+    :Save PerformanceRecord to DB\n(kpi_score, avg_feedback,\ncourses_taught, total_hours);
+    :Return success response;
+
+    |Student|
+    :See Feedback submitted message;
+    :KPI score updated for lecturer;
+endif
+
+|Student|
+stop
+
+@enduml
