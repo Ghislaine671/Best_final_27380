@@ -4,6 +4,8 @@
 '  AUCA Smart Academic Workload &
 '  Lecturer Performance Management System
 '  USE CASE DIAGRAM
+'  NOTE: Login is required before ANY action in the system.
+'        All use cases <<include>> Login as a prerequisite.
 ' ============================================================
 
 skinparam backgroundColor #FAFAFA
@@ -46,99 +48,140 @@ actor "System"                     as Sys  #F3E5F5
 ' ── System Boundary ─────────────────────────────────────────
 rectangle "AUCA Smart Academic Workload & Lecturer Performance Management System" {
 
-    ' Authentication
-    usecase "UC01\nLogin / Logout"                      as UC01
-    usecase "UC02\nManage User Accounts & Roles"        as UC02
+    ' ── GATE: Login (required for everything) ───────────────
+    usecase "UC01\nLogin to System\n(Authentication)" as UC01 #FFE082
 
-    ' Course & Department Management
-    usecase "UC03\nManage Courses"                      as UC03
-    usecase "UC04\nManage Departments"                  as UC04
+    ' ── Admin Use Cases ─────────────────────────────────────
+    usecase "UC02\nManage User\nAccounts & Roles"        as UC02
+    usecase "UC03\nManage Courses"                       as UC03
+    usecase "UC04\nManage Departments"                   as UC04
+    usecase "UC05\nView Analytics\nDashboard"            as UC05
 
-    ' Workload Management
-    usecase "UC05\nAssign Course Workload\nto Lecturer" as UC05
-    usecase "UC06\nView My Workload"                    as UC06
-    usecase "UC07\nAccept / Reject Assignment"          as UC07
-    usecase "UC08\nEnforce Policy Rules\n(max hours)"   as UC08
-    usecase "UC09\nCheck Lecturer Availability"         as UC09
+    ' ── HoD Use Cases ───────────────────────────────────────
+    usecase "UC06\nAssign Course\nWorkload to Lecturer"  as UC06
+    usecase "UC07\nView Workload\nDashboard"             as UC07
+    usecase "UC08\nView Performance\nReports"            as UC08
 
-    ' Feedback
-    usecase "UC10\nSubmit Course Feedback"              as UC10
-    usecase "UC11\nView Feedback Summary"               as UC11
+    ' ── System Automated Use Cases ──────────────────────────
+    usecase "UC09\nEnforce Policy Rules\n(max 20 hrs)"   as UC09
+    usecase "UC10\nCheck Lecturer\nAvailability"         as UC10
+    usecase "UC11\nSend Assignment\nNotification"        as UC11
+    usecase "UC12\nCompute KPI Score"                    as UC12
 
-    ' Performance & KPI
-    usecase "UC12\nCompute KPI Score"                   as UC12
-    usecase "UC13\nView Performance Report"             as UC13
-    usecase "UC14\nView My KPI Score"                   as UC14
+    ' ── Lecturer Use Cases ──────────────────────────────────
+    usecase "UC13\nView My\nWorkload"                    as UC13
+    usecase "UC14\nAccept Assignment"                    as UC14
+    usecase "UC15\nReject Assignment"                    as UC15
+    usecase "UC16\nView My\nKPI Score"                   as UC16
 
-    ' Notifications & Reporting
-    usecase "UC15\nSend Assignment Notification"        as UC15
-    usecase "UC16\nGenerate Analytics Dashboard"        as UC16
-    usecase "UC17\nExport Performance Report"           as UC17
+    ' ── Student Use Cases ───────────────────────────────────
+    usecase "UC17\nSubmit Course\nFeedback (1-5)"        as UC17
+
+    ' ── HR Use Cases ────────────────────────────────────────
+    usecase "UC18\nView Lecturer\nPerformance Report"    as UC18
+    usecase "UC19\nExport Performance\nReport"           as UC19
+
+    ' ── Logout ──────────────────────────────────────────────
+    usecase "UC20\nLogout"                               as UC20 #FFCDD2
 }
 
-' ── Actor Associations ───────────────────────────────────────
+' ── Actor → Login (everyone must login first) ───────────────
 Adm --> UC01
+HoD --> UC01
+Lec --> UC01
+Stu --> UC01
+HR  --> UC01
+
+' ── Actor → Their Use Cases (after login) ───────────────────
 Adm --> UC02
 Adm --> UC03
 Adm --> UC04
-Adm --> UC16
+Adm --> UC05
 
-HoD --> UC01
-HoD --> UC03
-HoD --> UC05
-HoD --> UC11
-HoD --> UC13
-HoD --> UC16
+HoD --> UC06
+HoD --> UC07
+HoD --> UC08
 
-Lec --> UC01
-Lec --> UC06
-Lec --> UC07
+Lec --> UC13
 Lec --> UC14
+Lec --> UC15
+Lec --> UC16
 
-Stu --> UC01
-Stu --> UC10
+Stu --> UC17
 
-HR  --> UC01
-HR  --> UC13
-HR  --> UC17
-HR  --> UC02
+HR  --> UC18
+HR  --> UC19
 
-Sys --> UC08
 Sys --> UC09
+Sys --> UC10
+Sys --> UC11
 Sys --> UC12
-Sys --> UC15
 
-' ── Include / Extend ────────────────────────────────────────
-UC05 ..> UC08 : <<include>>
-UC05 ..> UC09 : <<include>>
-UC05 ..> UC15 : <<include>>
-UC10 ..> UC12 : <<include>>
-UC12 ..> UC13 : <<include>>
-UC07 ..> UC15 : <<include>>
-UC14 ..> UC13 : <<extend>>
-UC17 ..> UC13 : <<extend>>
-UC11 ..> UC10 : <<extend>>
+' ── Everyone can logout ─────────────────────────────────────
+Adm --> UC20
+HoD --> UC20
+Lec --> UC20
+Stu --> UC20
+HR  --> UC20
+
+' ── Login is INCLUDED in every protected use case ───────────
+UC02 ..> UC01 : <<include>>
+UC03 ..> UC01 : <<include>>
+UC04 ..> UC01 : <<include>>
+UC05 ..> UC01 : <<include>>
+UC06 ..> UC01 : <<include>>
+UC07 ..> UC01 : <<include>>
+UC08 ..> UC01 : <<include>>
+UC13 ..> UC01 : <<include>>
+UC14 ..> UC01 : <<include>>
+UC15 ..> UC01 : <<include>>
+UC16 ..> UC01 : <<include>>
+UC17 ..> UC01 : <<include>>
+UC18 ..> UC01 : <<include>>
+UC19 ..> UC01 : <<include>>
+
+' ── Business Logic Includes ─────────────────────────────────
+UC06 ..> UC09 : <<include>>
+UC06 ..> UC10 : <<include>>
+UC06 ..> UC11 : <<include>>
+UC17 ..> UC12 : <<include>>
+UC14 ..> UC11 : <<include>>
+UC15 ..> UC11 : <<include>>
+
+' ── Extend Relationships ────────────────────────────────────
+UC16 ..> UC08 : <<extend>>
+UC19 ..> UC18 : <<extend>>
 
 ' ── Notes ───────────────────────────────────────────────────
-note top of UC08
-  Policy: max 20 contact
-  hours per semester.
-  System blocks assignment
-  if limit exceeded.
+note top of UC01
+  LOGIN is required before
+  any action in the system.
+  All use cases <<include>>
+  Login as a prerequisite.
+  Unauthenticated users are
+  redirected to login page.
 end note
 
-note top of UC12
+note right of UC09
+  AUCA Policy:
+  Max = 20 contact hours
+  per lecturer per semester.
+  System blocks if exceeded.
+end note
+
+note right of UC12
   KPI Formula:
   Feedback (60%) +
   Workload (40%)
-  Score: 0 to 100
+  Score range: 0 to 100
 end note
 
-note bottom of UC05
-  HoD assigns course
-  to lecturer. System
-  validates policy before
-  saving assignment.
+note bottom of UC20
+  Logout clears the
+  user session.
+  User must login
+  again to access
+  the system.
 end note
 
 @enduml
