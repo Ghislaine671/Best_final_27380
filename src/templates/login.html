@@ -18,50 +18,128 @@
             Smart Academic Workload &amp; Lecturer Performance Management System
         </p>
 
-        <div class="alert alert-error" id="err">
-            ⚠️ Invalid email or password. Please try again.
-        </div>
+        <div class="alert alert-error" id="err"></div>
 
+        <!-- Email -->
         <div class="form-group" style="margin-bottom:16px">
             <label>Email Address</label>
-            <input type="email" id="email" placeholder="you@auca.ac.rw" autofocus>
+            <input type="email" id="email" placeholder="you@auca.ac.rw"
+                   autocomplete="email" autofocus>
         </div>
-        <div class="form-group" style="margin-bottom:24px">
+
+        <!-- Password with show/hide toggle -->
+        <div class="form-group" style="margin-bottom:12px">
             <label>Password</label>
-            <input type="password" id="password" placeholder="Enter your password">
+            <div style="position:relative">
+                <input type="password" id="password"
+                       placeholder="Enter your password"
+                       autocomplete="current-password"
+                       style="padding-right:48px">
+                <button type="button" onclick="togglePassword()"
+                    id="toggle-btn"
+                    title="Show / Hide password"
+                    style="position:absolute;right:12px;top:50%;
+                           transform:translateY(-50%);background:none;
+                           border:none;cursor:pointer;font-size:18px;
+                           color:#888;padding:0;width:auto">
+                    👁️
+                </button>
+            </div>
+        </div>
+
+        <!-- Remember me -->
+        <div style="display:flex;align-items:center;gap:8px;
+                    margin-bottom:24px;font-size:13px;color:#555">
+            <input type="checkbox" id="remember"
+                   style="width:auto;margin:0;cursor:pointer">
+            <label for="remember"
+                   style="margin:0;font-weight:400;cursor:pointer">
+                Remember my email
+            </label>
         </div>
 
         <button class="btn btn-primary btn-full" onclick="doLogin()">
             🔐 Sign In to AcademiQ
         </button>
-
-        <div class="demo-accounts">
-            <strong>Demo Accounts</strong>
-            👤 Admin: admin@auca.ac.rw / admin123<br>
-            👤 HoD: jp.habimana@auca.ac.rw / hod123<br>
-            👤 Lecturer: e.nkurunziza@auca.ac.rw / lec123
-        </div>
     </div>
 </div>
+
 <script>
+// ── On page load: restore saved email ───────────────────────
+window.addEventListener('load', () => {
+    const saved = localStorage.getItem('academiq_email');
+    if (saved) {
+        document.getElementById('email').value = saved;
+        document.getElementById('remember').checked = true;
+        document.getElementById('password').focus();
+    }
+});
+
+// ── Toggle password visibility ───────────────────────────────
+function togglePassword() {
+    const input = document.getElementById('password');
+    const btn   = document.getElementById('toggle-btn');
+    if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = '🙈';
+        btn.title = 'Hide password';
+    } else {
+        input.type = 'password';
+        btn.textContent = '👁️';
+        btn.title = 'Show password';
+    }
+}
+
+// ── Login ────────────────────────────────────────────────────
 async function doLogin() {
-    const err = document.getElementById('err');
+    const err      = document.getElementById('err');
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const remember = document.getElementById('remember').checked;
+
     err.classList.remove('show');
+
+    // Client-side validation
+    if (!email) {
+        err.textContent = '⚠️ Please enter your email address.';
+        err.classList.add('show');
+        document.getElementById('email').focus();
+        return;
+    }
+    if (!password) {
+        err.textContent = '⚠️ Please enter your password.';
+        err.classList.add('show');
+        document.getElementById('password').focus();
+        return;
+    }
+
     const res = await fetch('/auth/login', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-            email: document.getElementById('email').value,
-            password: document.getElementById('password').value
-        })
+        body: JSON.stringify({ email, password })
     });
+
     if (res.ok) {
+        // Save or clear email based on remember me
+        if (remember) {
+            localStorage.setItem('academiq_email', email);
+        } else {
+            localStorage.removeItem('academiq_email');
+        }
         window.location.href = '/dashboard';
     } else {
+        err.textContent = '⚠️ Invalid email or password. Please try again.';
         err.classList.add('show');
+        // Clear password field and refocus for security
+        document.getElementById('password').value = '';
+        document.getElementById('password').focus();
     }
 }
-document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+// ── Allow Enter key to submit ────────────────────────────────
+document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+});
 </script>
 </body>
 </html>
