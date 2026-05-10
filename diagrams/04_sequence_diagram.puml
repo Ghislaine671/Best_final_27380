@@ -10,11 +10,13 @@
 '  SD4 - Admin Views Performance Report
 ' ============================================================
 
+scale 1.5
+
 skinparam backgroundColor #FAFAFA
 skinparam sequence {
     ArrowColor #1565C0
     ArrowFontColor #0D47A1
-    ArrowFontSize 11
+    ArrowFontSize 14
     ActorBackgroundColor #BBDEFB
     ActorBorderColor #1565C0
     ActorFontColor #0D47A1
@@ -22,19 +24,19 @@ skinparam sequence {
     ParticipantBackgroundColor #E3F2FD
     ParticipantBorderColor #1565C0
     ParticipantFontColor #0D47A1
-    ParticipantFontSize 12
+    ParticipantFontSize 16
     LifeLineBorderColor #64B5F6
     LifeLineBackgroundColor #90CAF9
     DividerBackgroundColor #E8EAF6
     DividerBorderColor #283593
     DividerFontColor #1A237E
-    DividerFontSize 13
+    DividerFontSize 17
     DividerFontStyle bold
     GroupBackgroundColor #E8EAF6
     GroupBorderColor #283593
     NoteBackgroundColor #FFFDE7
     NoteBorderColor #F9A825
-    NoteFontSize 11
+    NoteFontSize 14
 }
 
 ' ============================================================

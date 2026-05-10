@@ -40,94 +40,105 @@
 
         <div class="page-body">
 
-            <!-- Assign Course -->
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <div class="card-title">➕ Assign Course to Lecturer</div>
-                        <div class="card-sub">System will enforce the 20-hour policy automatically</div>
+            <!-- ── HOD SECTION: Assign Course ── -->
+            <div id="hod-section" style="display:none">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">➕ Assign Course to Lecturer</div>
+                            <div class="card-sub">System will enforce the 20-hour policy automatically</div>
+                        </div>
+                    </div>
+                    <div class="alert alert-success" id="ok"></div>
+                    <div class="alert alert-error"   id="err"></div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="lecturer_id">Lecturer Name</label>
+                            <select id="lecturer_id" class="form-control">
+                                <option value="">— Select Lecturer —</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="semester">Semester</label>
+                            <input type="text" id="semester" class="form-control" value="2024-S1" oninput="loadCourses()">
+                        </div>
+                        <div class="form-group">
+                            <label for="course_id">Course Name</label>
+                            <select id="course_id" class="form-control">
+                                <option value="">— Select Course —</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact_hours">Contact Hours (max 20 per semester)</label>
+                            <input type="number" id="contact_hours" class="form-control" value="5" min="1" max="20">
+                        </div>
+                        <div class="form-group">
+                            <label for="classroom">Classroom</label>
+                            <input type="text" id="classroom" class="form-control" placeholder="e.g. Room A101">
+                        </div>
+                    </div>
+                    <hr class="divider">
+                    <button class="btn btn-primary" onclick="assignCourse()">📋 Assign Course</button>
+                </div>
+
+                <!-- HoD: View any lecturer's workload -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">👁️ View Lecturer Workload</div>
+                            <div class="card-sub">View all assignments for a lecturer in a semester</div>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="v_lid">Lecturer Name</label>
+                            <select id="v_lid" class="form-control">
+                                <option value="">— Select Lecturer —</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="v_sem">Semester</label>
+                            <input type="text" id="v_sem" class="form-control" value="2024-S1">
+                        </div>
+                    </div>
+                    <hr class="divider">
+                    <button class="btn btn-outline" onclick="viewWorkload()">🔍 View Workload</button>
+                    <br><br>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>ID</th><th>Course</th><th>Contact Hours</th><th>Semester</th><th>Status</th></tr>
+                            </thead>
+                            <tbody id="wl-body">
+                                <tr class="empty-row"><td colspan="5">Select a lecturer and click View</td></tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
-                <div class="alert alert-success" id="ok">✅ Assignment created successfully!</div>
-                <div class="alert alert-error"   id="err">❌ <span id="err-msg">Assignment failed.</span></div>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Lecturer ID</label>
-                        <input type="number" id="lecturer_id" value="1" min="1">
-                    </div>
-                    <div class="form-group">
-                        <label>Course ID</label>
-                        <input type="number" id="course_id" value="1" min="1">
-                    </div>
-                    <div class="form-group">
-                        <label>Contact Hours (max 20 per semester)</label>
-                        <input type="number" id="contact_hours" value="5" min="1" max="20">
-                    </div>
-                    <div class="form-group">
-                        <label>Semester</label>
-                        <input type="text" id="semester" value="2024-S1">
-                    </div>
-                </div>
-                <hr class="divider">
-                <button class="btn btn-primary" onclick="assignCourse()">📋 Assign Course</button>
             </div>
 
-            <!-- Update Status -->
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <div class="card-title">🔄 Update Assignment Status</div>
-                        <div class="card-sub">Approve or reject a pending assignment</div>
+            <!-- ── LECTURER SECTION: My Assignments ── -->
+            <div id="lecturer-section" style="display:none">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">📋 My Workload Assignments</div>
+                            <div class="card-sub">Review and accept or reject your assigned courses</div>
+                        </div>
+                        <button class="btn btn-outline btn-sm" onclick="loadMyAssignments()">🔄 Refresh</button>
                     </div>
-                </div>
-                <div class="alert alert-success" id="ok2">✅ Status updated successfully!</div>
-                <div class="alert alert-error"   id="err2">❌ <span id="err2-msg">Update failed.</span></div>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Assignment ID</label>
-                        <input type="number" id="assignment_id" value="1" min="1">
+                    <div class="alert alert-success" id="ok-lec"></div>
+                    <div class="alert alert-error"   id="err-lec"></div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>ID</th><th>Course</th><th>Classroom</th><th>Contact Hours</th><th>Semester</th><th>Status</th><th>Action</th></tr>
+                            </thead>
+                            <tbody id="my-wl-body">
+                                <tr class="empty-row"><td colspan="6">Loading your assignments...</td></tr>
+                            </tbody>
+                        </table>
                     </div>
-                    <div class="form-group">
-                        <label>New Status</label>
-                        <select id="new_status">
-                            <option value="approved">✅ Approved</option>
-                            <option value="rejected">❌ Rejected</option>
-                            <option value="pending">⏳ Pending</option>
-                        </select>
-                    </div>
-                </div>
-                <hr class="divider">
-                <button class="btn btn-success" onclick="updateStatus()">🔄 Update Status</button>
-            </div>
-
-            <!-- View Workload -->
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <div class="card-title">👁️ View Lecturer Workload</div>
-                        <div class="card-sub">View all assignments for a lecturer in a semester</div>
-                    </div>
-                </div>
-                <div style="display:flex;gap:12px;margin-bottom:20px;align-items:flex-end">
-                    <div class="form-group" style="flex:1;margin-bottom:0">
-                        <label>Lecturer ID</label>
-                        <input type="number" id="v_lid" value="1">
-                    </div>
-                    <div class="form-group" style="flex:1;margin-bottom:0">
-                        <label>Semester</label>
-                        <input type="text" id="v_sem" value="2024-S1">
-                    </div>
-                    <button class="btn btn-outline" onclick="viewWorkload()">🔍 View</button>
-                </div>
-                <div class="table-wrapper">
-                    <table>
-                        <thead>
-                            <tr><th>ID</th><th>Course ID</th><th>Contact Hours</th><th>Semester</th><th>Status</th></tr>
-                        </thead>
-                        <tbody id="wl-body">
-                            <tr class="empty-row"><td colspan="5">Enter Lecturer ID and click View</td></tr>
-                        </tbody>
-                    </table>
                 </div>
             </div>
 
@@ -135,8 +146,47 @@
     </div>
 </div>
 <script>
+let currentUser = null;
+
+async function loadUser() {
+    const res = await fetch('/auth/me');
+    if (!res.ok) { window.location.href = '/'; return; }
+    currentUser = await res.json();
+    document.getElementById('sb-name').textContent = currentUser.name;
+    document.getElementById('sb-role').textContent = currentUser.role.toUpperCase();
+
+    if (currentUser.role === 'hod' || currentUser.role === 'admin') {
+        document.getElementById('hod-section').style.display = 'block';
+        loadLecturers();
+        loadCourses();
+    } else if (currentUser.role === 'lecturer') {
+        document.getElementById('lecturer-section').style.display = 'block';
+        loadMyAssignments();
+    }
+}
+
+async function loadLecturers() {
+    const res = await fetch('/api/lecturers');
+    if (!res.ok) return;
+    const data = await res.json();
+    const opts = data.map(l => `<option value="${l.id}">${l.name} (${l.staff_id})</option>`).join('');
+    document.getElementById('lecturer_id').innerHTML = opts;
+    document.getElementById('v_lid').innerHTML = `<option value="">Select lecturer...</option>` + opts;
+}
+
+async function loadCourses() {
+    const sem = document.getElementById('semester').value || '2024-S1';
+    const res = await fetch(`/api/courses?semester=${sem}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    const opts = data.length
+        ? data.map(c => `<option value="${c.id}">${c.code} — ${c.title}</option>`).join('')
+        : '<option value="">No courses for this semester</option>';
+    document.getElementById('course_id').innerHTML = opts;
+}
+
 async function assignCourse() {
-    const ok=document.getElementById('ok'), err=document.getElementById('err');
+    const ok = document.getElementById('ok'), err = document.getElementById('err');
     ok.classList.remove('show'); err.classList.remove('show');
     const res = await fetch('/workload/assign', {
         method: 'POST',
@@ -146,6 +196,7 @@ async function assignCourse() {
             course_id:     parseInt(document.getElementById('course_id').value),
             contact_hours: parseInt(document.getElementById('contact_hours').value),
             semester:      document.getElementById('semester').value,
+            classroom:     document.getElementById('classroom').value,
         })
     });
     const data = await res.json();
@@ -153,26 +204,7 @@ async function assignCourse() {
         ok.textContent = `✅ Assignment #${data.assignment_id} created — Status: ${data.status}`;
         ok.classList.add('show');
     } else {
-        document.getElementById('err-msg').textContent = data.error || 'Assignment failed.';
-        err.classList.add('show');
-    }
-}
-
-async function updateStatus() {
-    const ok=document.getElementById('ok2'), err=document.getElementById('err2');
-    ok.classList.remove('show'); err.classList.remove('show');
-    const id = document.getElementById('assignment_id').value;
-    const res = await fetch(`/workload/assign/${id}/status`, {
-        method: 'PATCH',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({status: document.getElementById('new_status').value})
-    });
-    const data = await res.json();
-    if (res.ok) {
-        ok.textContent = `✅ Assignment #${data.assignment_id} is now: ${data.status}`;
-        ok.classList.add('show');
-    } else {
-        document.getElementById('err2-msg').textContent = data.error || 'Update failed.';
+        err.textContent = `❌ ${data.error || 'Assignment failed.'}`;
         err.classList.add('show');
     }
 }
@@ -180,6 +212,7 @@ async function updateStatus() {
 async function viewWorkload() {
     const lid = document.getElementById('v_lid').value;
     const sem = document.getElementById('v_sem').value;
+    if (!lid) return;
     const res = await fetch(`/workload/lecturer/${lid}?semester=${sem}`);
     const data = await res.json();
     const tbody = document.getElementById('wl-body');
@@ -196,12 +229,46 @@ async function viewWorkload() {
     </tr>`).join('');
 }
 
-async function loadUser() {
-    const res = await fetch('/auth/me');
+async function loadMyAssignments() {
+    const res = await fetch('/api/my-assignments');
+    const data = await res.json();
+    const tbody = document.getElementById('my-wl-body');
+    if (!data.length) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No assignments found for you yet.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = data.map(a => `<tr>
+        <td><strong>#${a.id}</strong></td>
+        <td>${a.course_code} — ${a.course_title}</td>
+        <td><span class="badge badge-admin">${a.classroom}</span></td>
+        <td>${a.contact_hours}h</td>
+        <td>${a.semester}</td>
+        <td><span class="badge badge-${a.status}">${a.status}</span></td>
+        <td>
+            ${a.status === 'pending' ? `
+            <button class="btn btn-success btn-sm" onclick="respondAssignment(${a.id}, 'approved')">✅ Accept</button>
+            <button class="btn btn-danger btn-sm" onclick="respondAssignment(${a.id}, 'rejected')">❌ Reject</button>
+            ` : '—'}
+        </td>
+    </tr>`).join('');
+}
+
+async function respondAssignment(id, status) {
+    const ok = document.getElementById('ok-lec'), err = document.getElementById('err-lec');
+    ok.classList.remove('show'); err.classList.remove('show');
+    const res = await fetch(`/workload/assign/${id}/status`, {
+        method: 'PATCH',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({status})
+    });
+    const data = await res.json();
     if (res.ok) {
-        const u = await res.json();
-        document.getElementById('sb-name').textContent = u.name;
-        document.getElementById('sb-role').textContent = u.role.toUpperCase();
+        ok.textContent = `✅ Assignment #${data.assignment_id} is now: ${data.status}`;
+        ok.classList.add('show');
+        loadMyAssignments();
+    } else {
+        err.textContent = `❌ ${data.error || 'Update failed.'}`;
+        err.classList.add('show');
     }
 }
 

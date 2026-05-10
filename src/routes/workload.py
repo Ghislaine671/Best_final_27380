@@ -32,6 +32,7 @@ def assign():
             contact_hours=int(data["contact_hours"]),
             semester=data["semester"],
             assigned_by_id=current_user.id,
+            classroom=data.get("classroom", ""),
         )
         return jsonify({"assignment_id": assignment.id,
                         "status": assignment.status.value}), 201

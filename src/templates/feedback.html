@@ -50,16 +50,20 @@
                             <div class="card-sub">Your feedback is anonymous and helps improve teaching quality</div>
                         </div>
                     </div>
-                    <div class="alert alert-success" id="ok">✅ Feedback submitted! KPI has been updated.</div>
-                    <div class="alert alert-error"   id="err">❌ <span id="err-msg">Submission failed.</span></div>
+                    <div class="alert alert-success" id="ok"></div>
+                    <div class="alert alert-error"   id="err"></div>
 
                     <div class="form-group" style="margin-bottom:16px">
-                        <label>Course ID</label>
-                        <input type="number" id="course_id" value="1" min="1">
+                        <label for="course_id">Course</label>
+                        <select id="course_id" class="form-control">
+                            <option value="">— Select Course —</option>
+                        </select>
                     </div>
                     <div class="form-group" style="margin-bottom:16px">
-                        <label>Lecturer ID</label>
-                        <input type="number" id="lecturer_id" value="1" min="1">
+                        <label for="lecturer_id">Lecturer</label>
+                        <select id="lecturer_id" class="form-control">
+                            <option value="">— Select Lecturer —</option>
+                        </select>
                     </div>
                     <div class="form-group" style="margin-bottom:16px">
                         <label>Rating Score</label>
@@ -123,8 +127,27 @@
     </div>
 </div>
 <script>
+async function loadDropdowns() {
+    const [lecRes, courRes] = await Promise.all([
+        fetch('/api/lecturers'),
+        fetch('/api/courses?semester=2024-S1')
+    ]);
+    if (lecRes.ok) {
+        const lecs = await lecRes.json();
+        document.getElementById('lecturer_id').innerHTML =
+            '<option value="">— Select Lecturer —</option>' +
+            lecs.map(l => `<option value="${l.id}">${l.name} (${l.staff_id})</option>`).join('');
+    }
+    if (courRes.ok) {
+        const courses = await courRes.json();
+        document.getElementById('course_id').innerHTML =
+            '<option value="">— Select Course —</option>' +
+            courses.map(c => `<option value="${c.id}">${c.code} — ${c.title}</option>`).join('');
+    }
+}
+
 async function submitFeedback() {
-    const ok=document.getElementById('ok'), err=document.getElementById('err');
+    const ok = document.getElementById('ok'), err = document.getElementById('err');
     ok.classList.remove('show'); err.classList.remove('show');
     const res = await fetch('/feedback/submit', {
         method: 'POST',
@@ -142,7 +165,7 @@ async function submitFeedback() {
         ok.classList.add('show');
         document.getElementById('comment').value = '';
     } else {
-        document.getElementById('err-msg').textContent = data.error || 'Submission failed.';
+        err.textContent = `❌ ${data.error || 'Submission failed.'}`;
         err.classList.add('show');
     }
 }
@@ -159,6 +182,7 @@ async function logout() {
     window.location.href = '/';
 }
 loadUser();
+loadDropdowns();
 </script>
 </body>
 </html>

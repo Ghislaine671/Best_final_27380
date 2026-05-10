@@ -27,6 +27,7 @@ class WorkloadService:
         contact_hours: int,
         semester: str,
         assigned_by_id: int,
+        classroom: str = "",
     ) -> WorkloadAssignment:
         """Create a new workload assignment after policy validation.
 
@@ -63,6 +64,7 @@ class WorkloadService:
             contact_hours=contact_hours,
             semester=semester,
             assigned_by_id=assigned_by_id,
+            classroom=classroom,
             status=AssignmentStatus.PENDING,
         )
         return self._workload_repo.save(assignment)

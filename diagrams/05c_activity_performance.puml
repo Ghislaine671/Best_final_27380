@@ -7,11 +7,13 @@
 '  Performance Report Viewing Workflow
 ' ============================================================
 
+scale 1.5
+
 skinparam backgroundColor #FAFAFA
 skinparam ActivityBackgroundColor #E3F2FD
 skinparam ActivityBorderColor #1565C0
 skinparam ActivityFontColor #0D47A1
-skinparam ActivityFontSize 12
+skinparam ActivityFontSize 16
 skinparam ActivityDiamondBackgroundColor #FFF9C4
 skinparam ActivityDiamondBorderColor #F9A825
 skinparam ActivityDiamondFontColor #E65100
@@ -21,9 +23,10 @@ skinparam ActivityEndColor #B71C1C
 skinparam ActivityBarColor #1565C0
 skinparam NoteBackgroundColor #FFFDE7
 skinparam NoteBorderColor #F9A825
+skinparam NoteFontSize 14
 skinparam SwimlaneBorderColor #283593
 skinparam SwimlaneTitleFontColor #1A237E
-skinparam SwimlaneTitleFontSize 13
+skinparam SwimlaneTitleFontSize 17
 
 title AD3 — Performance Report Viewing Workflow (AUCA)
 

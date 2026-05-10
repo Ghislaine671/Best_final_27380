@@ -13,27 +13,28 @@ skinparam usecase {
     BackgroundColor #E3F2FD
     BorderColor #1565C0
     FontColor #0D47A1
-    FontSize 12
+    FontSize 16
 }
 skinparam actor {
     BackgroundColor #BBDEFB
     BorderColor #1565C0
     FontColor #0D47A1
-    FontSize 12
+    FontSize 16
     FontStyle bold
 }
 skinparam rectangle {
     BackgroundColor #E8EAF6
     BorderColor #283593
     FontColor #1A237E
-    FontSize 14
+    FontSize 18
     FontStyle bold
 }
 skinparam ArrowColor #1565C0
 skinparam ArrowFontColor #0D47A1
-skinparam ArrowFontSize 11
+skinparam ArrowFontSize 14
 skinparam NoteBackgroundColor #FFFDE7
 skinparam NoteBorderColor #F9A825
+skinparam NoteFontSize 14
 
 left to right direction
 

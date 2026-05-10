@@ -40,6 +40,7 @@ class WorkloadAssignment(db.Model):
     assigned_by_id = db.Column(
         db.Integer, db.ForeignKey("users.id"), nullable=False
     )
+    classroom = db.Column(db.String(50), nullable=True)
     assigned_at = db.Column(
         db.DateTime,
         default=lambda: datetime.now(timezone.utc),

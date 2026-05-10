@@ -6,19 +6,21 @@
 '  COMPONENT DIAGRAM
 ' ============================================================
 
+scale 1.5
+
 skinparam backgroundColor #FAFAFA
 skinparam component {
     BackgroundColor #E3F2FD
     BorderColor #1565C0
     FontColor #0D47A1
-    FontSize 12
+    FontSize 16
     FontStyle bold
 }
 skinparam package {
     BackgroundColor #E8EAF6
     BorderColor #283593
     FontColor #1A237E
-    FontSize 13
+    FontSize 17
     FontStyle bold
 }
 skinparam database {
@@ -27,9 +29,10 @@ skinparam database {
     FontColor #1B5E20
 }
 skinparam ArrowColor #1565C0
-skinparam ArrowFontSize 10
+skinparam ArrowFontSize 13
 skinparam NoteBackgroundColor #FFFDE7
 skinparam NoteBorderColor #F9A825
+skinparam NoteFontSize 14
 
 ' ── Layer 1: Presentation ───────────────────────────────────
 package "Presentation Layer (Browser)" {
