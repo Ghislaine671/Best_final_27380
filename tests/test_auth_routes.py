@@ -11,7 +11,7 @@ class TestAuthEndpoints:
         response = client.post(
             "/auth/login",
             data=json.dumps(
-                {"email": "admin@nxu.edu", "password": "admin123"}
+                {"email": "admin@auca.ac.rw", "password": "admin123"}
             ),
             content_type="application/json",
         )
