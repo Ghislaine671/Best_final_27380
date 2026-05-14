@@ -2,6 +2,7 @@
 
 import os
 from flask import Flask
+from sqlalchemy import inspect
 from .extensions import db, login_manager
 from .routes.auth import auth_bp
 from .routes.workload import workload_bp
@@ -48,8 +49,15 @@ def create_app(config_override: dict | None = None) -> Flask:
     with app.app_context():
         # Import all models so SQLAlchemy registers them before create_all()
         from .models import user, department, lecturer, course, workload, performance  # noqa: F401
-        db.create_all()
-        _seed_demo_data()
+        
+        # Check if tables exist to avoid conflicts with multiple workers
+        inspector = inspect(db.engine)
+        existing_tables = inspector.get_table_names()
+        
+        # Only create tables if none exist yet
+        if not existing_tables:
+            db.create_all()
+            _seed_demo_data()
 
     return app
 
