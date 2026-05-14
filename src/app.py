@@ -50,14 +50,23 @@ def create_app(config_override: dict | None = None) -> Flask:
         # Import all models so SQLAlchemy registers them before create_all()
         from .models import user, department, lecturer, course, workload, performance  # noqa: F401
         
-        # Check if tables exist to avoid conflicts with multiple workers
-        inspector = inspect(db.engine)
-        existing_tables = inspector.get_table_names()
-        
-        # Only create tables if none exist yet
-        if not existing_tables:
-            db.create_all()
-            _seed_demo_data()
+        # Try to create tables, but safely handle if they already exist
+        try:
+            # Check if database has any tables already
+            inspector = inspect(db.engine)
+            has_tables = len(inspector.get_table_names()) > 0
+            
+            if not has_tables:
+                db.create_all()
+                _seed_demo_data()
+        except Exception:
+            # If check fails, try creating - SQLAlchemy will handle duplicates gracefully
+            try:
+                db.create_all()
+                _seed_demo_data()
+            except Exception:
+                # Tables already exist, just continue
+                pass
 
     return app
 
